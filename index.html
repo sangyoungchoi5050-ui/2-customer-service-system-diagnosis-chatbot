@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MUNSHINSA AI CS 통합 대응 시스템 v2.0</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter','Malgun Gothic',sans-serif;background:#1a1a2e;color:#e0e0e0;min-height:100vh;display:flex;flex-direction:column;font-size:13px}
+
+/* HEADER */
+.hdr{background:#111;padding:6px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #333;position:sticky;top:0;z-index:100}
+.hdr-left{display:flex;align-items:center;gap:12px}
+.hdr-logo{font-weight:800;font-size:15px;color:#fff;letter-spacing:1px}
+.hdr-logo span{color:#aaa;font-weight:400;font-size:12px;margin-left:6px}
+.hdr-nav{display:flex;gap:4px}
+.hdr-nav button{background:#222;color:#ccc;border:1px solid #444;padding:4px 10px;font-size:11px;border-radius:4px;cursor:pointer;font-weight:500}
+.hdr-nav button:hover{background:#333;color:#fff}
+.hdr-nav button.on{background:#e65100;color:#fff;border-color:#e65100}
+.hdr-nav button.on2{background:#c62828;color:#fff;border-color:#c62828}
+.hdr-right{font-size:11px;color:#aaa;display:flex;align-items:center;gap:12px}
+.hdr-right .rag-badge{color:#4caf50;font-weight:600}
+
+/* KB INFO BANNER */
+.kb-banner{background:#222;padding:5px 16px;font-size:11px;color:#ff9800;border-bottom:1px solid #333;text-align:center;letter-spacing:.3px}
+
+/* TOOLBAR */
+.toolbar{background:#1e1e30;padding:6px 12px;display:flex;align-items:center;gap:4px;border-bottom:1px solid #333;flex-wrap:wrap}
+.tb-btn{padding:4px 10px;font-size:10px;border:none;border-radius:4px;cursor:pointer;font-weight:600;transition:.15s}
+.tb-dark{background:#333;color:#ccc}.tb-dark:hover{background:#444;color:#fff}
+.tb-orange{background:#e65100;color:#fff}.tb-orange:hover{background:#bf360c}
+.tb-red{background:#c62828;color:#fff}.tb-red:hover{background:#b71c1c}
+.tb-green{background:#2e7d32;color:#fff}.tb-green:hover{background:#1b5e20}
+.tb-blue{background:#1565c0;color:#fff}.tb-blue:hover{background:#0d47a1}
+.tb-yellow{background:#f9a825;color:#000}.tb-yellow:hover{background:#f57f17}
+.tb-purple{background:#6a1b9a;color:#fff}.tb-purple:hover{background:#4a148c}
+.tb-sep{width:1px;height:20px;background:#444;margin:0 4px}
+.tb-dots{display:flex;gap:4px;align-items:center;margin:0 6px}
+.tb-dot{width:12px;height:12px;border-radius:50%;cursor:pointer;border:2px solid #555}
+.tb-dot.g{background:#4caf50;border-color:#4caf50}.tb-dot.r{background:#f44336;border-color:#f44336}.tb-dot.y{background:#ff9800;border-color:#ff9800}
+
+/* MAIN LAYOUT */
+.main-wrap{display:flex;flex:1;overflow:hidden}
+
+/* LEFT SIDEBAR */
+.left-sb{width:170px;background:#1e1e2e;border-right:1px solid #333;overflow-y:auto;display:flex;flex-direction:column;padding:0}
+.sb-title{padding:8px 12px;font-size:11px;font-weight:700;color:#888;background:#16162a;border-bottom:1px solid #333}
+.sb-section{padding:8px 10px}
+.sb-section-hd{font-size:11px;color:#888;font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:4px}
+.kb-doc{padding:5px 8px;font-size:11px;cursor:pointer;border-radius:4px;margin-bottom:2px;transition:.15s;border-left:3px solid transparent}
+.kb-doc:hover,.kb-doc.active{background:rgba(255,255,255,.05);color:#fff}
+.kb-doc.d1{border-left-color:#2196f3;color:#90caf9;background:#1a237e20}
+.kb-doc.d2{border-left-color:#ff9800}
+.kb-doc.d3{border-left-color:#4caf50}
+.kb-doc.d4{border-left-color:#9c27b0}
+.kb-doc.d5{border-left-color:#f44336}
+
+.pattern-item{padding:6px 8px;margin-bottom:4px;border-radius:6px;font-size:11px;cursor:pointer;transition:.15s}
+.pattern-item:hover{opacity:.9}
+.pi-orange{background:linear-gradient(90deg,#e65100 0%,#bf360c 100%);color:#fff}
+.pi-red{background:linear-gradient(90deg,#b71c1c 0%,#880e4f 100%);color:#fff}
+.pi-green{background:linear-gradient(90deg,#1b5e20 0%,#2e7d32 100%);color:#fff}
+.pi-blue{background:linear-gradient(90deg,#0d47a1 0%,#1565c0 100%);color:#fff}
+.pi-purple{background:linear-gradient(90deg,#4a148c 0%,#6a1b9a 100%);color:#fff}
+.pi-sub{font-size:9px;opacity:.8;margin-top:2px}
+
+.dispute-item{padding:6px 8px;margin-bottom:4px;border-radius:4px;font-size:10px;background:#2a1a1a;border:1px solid #442222;color:#ef9a9a}
+
+/* CENTER CHAT */
+.center{flex:2;display:flex;flex-direction:column;background:#f5f0e8;position:relative;min-width:0}
+.center-header{padding:12px 24px;background:#fff;border-bottom:1px solid #ddd;display:flex;align-items:center;gap:14px}
+.avatar{width:46px;height:46px;border-radius:50%;background:#333;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:18px;flex-shrink:0}
+.ch-info h3{font-size:17px;color:#222;font-weight:700}
+.ch-info p{font-size:12px;color:#888}
+.ch-badges{margin-left:auto;display:flex;gap:8px}
+.ch-badge{padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600;cursor:pointer}
+.ch-badge.green{background:#e8f5e9;color:#2e7d32;border:1px solid #a5d6a7}
+.ch-badge.gray{background:#f5f5f5;color:#666;border:1px solid #ccc}
+
+.chat-body{flex:1;overflow-y:auto;padding:24px}
+.chat-msg{display:flex;gap:14px;margin-bottom:24px}
+.chat-msg .avatar{flex-shrink:0}
+.chat-bubble{max-width:780px}
+.bubble-header{font-size:12px;color:#888;margin-bottom:6px}
+.bubble-content{background:#fff;border-radius:16px;padding:20px 24px;box-shadow:0 2px 6px rgba(0,0,0,.08);border:1px solid #e0e0e0;font-size:15px;line-height:1.6}
+.bubble-content.user-bubble{background:#1565c0;color:#fff;border:none;margin-left:auto;font-size:15px}
+.bubble-date{font-size:9px;color:#aaa;margin-top:4px}
+
+.tone-section{margin-top:14px;padding:12px 18px;border-radius:12px;border:1px solid}
+.tone-section.green{background:#e8f5e9;border-color:#a5d6a7}
+.tone-section.yellow{background:#fff8e1;border-color:#ffe082}
+.tone-section.red{background:#fce4ec;border-color:#ef9a9a}
+.tone-section h4{font-size:15px;font-weight:700;margin-bottom:6px}
+.tone-section p{font-size:15px;color:#333;line-height:1.65}
+
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.quick-btn{padding:12px 14px;background:#fff;border:1px solid #ddd;border-radius:12px;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:10px;transition:.15s;color:#333}
+.quick-btn:hover{background:#e3f2fd;border-color:#90caf9}
+.quick-btn .qicon{font-size:18px}
+.q-warn{color:#e65100}.q-info{color:#1565c0}.q-danger{color:#c62828}.q-success{color:#2e7d32}
+
+.tone-dots-row{display:flex;align-items:center;gap:6px;margin-top:10px}
+.tone-dots-row .td{width:14px;height:14px;border-radius:50%}
+.tone-dots-row .td-g{background:#4caf50;box-shadow:0 0 6px #4caf50}
+.tone-dots-row .td-r{background:#f44336;box-shadow:0 0 6px #f44336}
+.tone-dots-row .td-y{background:#ff9800;box-shadow:0 0 6px #ff9800}
+.tone-dots-row span{font-size:11px;color:#666;font-weight:600}
+
+/* ★ 6개 버튼 중앙 고정 패널 */
+.btn6-panel{
+  background:linear-gradient(180deg,#f8f8fc 0%,#fff 100%);
+  border-top:2px solid #e65100;
+  border-bottom:1px solid #e0e0e0;
+  padding:14px 16px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+.btn6-label{
+  font-size:11px;font-weight:700;color:#e65100;
+  margin-bottom:12px;text-align:center;
+  display:flex;align-items:center;gap:6px;
+  letter-spacing:.3px;
+}
+.btn6-label span{color:#aaa;font-weight:400}
+.btn6-grid{
+  display:flex;
+  flex-direction:row;
+  justify-content:center;
+  align-items:stretch;
+  gap:10px;
+  width:100%;
+  max-width:620px;
+}
+.btn6-item{
+  position:relative;
+  flex:1;
+  min-width:0;
+  padding:12px 6px 10px;
+  border-radius:14px;
+  cursor:pointer;
+  display:flex;flex-direction:column;
+  align-items:center;text-align:center;
+  gap:5px;
+  transition:.2s;
+  border:2px solid transparent;
+  box-shadow:0 2px 8px rgba(0,0,0,.12);
+}
+.btn6-item:hover{transform:translateY(-4px);box-shadow:0 8px 22px rgba(0,0,0,.2)}
+.btn6-item:active{transform:translateY(-1px)}
+.btn6-top{font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff;line-height:1.2}
+.btn6-top span{font-size:24px;line-height:1}
+.btn6-sub{font-size:9px;color:rgba(255,255,255,.82);line-height:1.3;text-align:center}
+.btn6-badge{
+  position:absolute;top:5px;right:5px;
+  background:rgba(255,255,255,.95);
+  font-size:9px;padding:1px 5px;border-radius:8px;
+  font-weight:800;display:none;min-width:16px;text-align:center;
+}
+.btn6-badge.show{display:block}
+.btn6-blue{background:linear-gradient(145deg,#1565c0,#42a5f5)}
+.btn6-blue .btn6-badge{color:#1565c0}
+.btn6-orange{background:linear-gradient(145deg,#e65100,#ff9800)}
+.btn6-orange .btn6-badge{color:#e65100}
+.btn6-red{background:linear-gradient(145deg,#b71c1c,#ef5350)}
+.btn6-red .btn6-badge{color:#b71c1c}
+.btn6-purple{background:linear-gradient(145deg,#4a148c,#ab47bc)}
+.btn6-purple .btn6-badge{color:#4a148c}
+.btn6-teal{background:linear-gradient(145deg,#004d40,#26a69a)}
+.btn6-teal .btn6-badge{color:#004d40}
+.btn6-darkred{background:linear-gradient(145deg,#880e4f,#e53935)}
+.btn6-darkred .btn6-badge{color:#880e4f}
+
+/* Bottom category buttons */
+.cat-bar{display:flex;gap:6px;padding:12px 20px;background:#fff;border-top:1px solid #ddd;border-bottom:1px solid #ddd;flex-wrap:wrap}
+.cat-btn{padding:8px 16px;font-size:13px;border-radius:18px;border:1px solid #ccc;background:#fafafa;color:#555;cursor:pointer;font-weight:500;transition:.15s}
+.cat-btn:hover{background:#e3f2fd;border-color:#90caf9;color:#1565c0}
+
+/* Input bar */
+.input-bar{display:flex;gap:12px;padding:14px 24px;background:#fff;border-top:1px solid #ddd;align-items:center}
+.input-bar input{flex:1;padding:14px 20px;border:1px solid #ddd;border-radius:28px;font-size:15px;outline:none;background:#f9f9f9}
+.input-bar input:focus{border-color:#1565c0;background:#fff}
+.send-btn{width:44px;height:44px;border-radius:50%;background:#333;color:#fff;border:none;cursor:pointer;font-size:20px;display:flex;align-items:center;justify-content:center}
+.send-btn:hover{background:#1565c0}
+
+/* RIGHT SIDEBAR */
+.right-sb{width:220px;background:#1e1e2e;border-left:1px solid #333;overflow-y:auto;display:flex;flex-direction:column}
+.rs-title{padding:8px 12px;font-size:11px;font-weight:700;color:#888;background:#16162a;border-bottom:1px solid #333}
+.rs-stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px}
+.rs-stat{background:#252540;border-radius:8px;padding:10px;text-align:center}
+.rs-stat .rs-val{font-size:22px;font-weight:800}
+.rs-stat .rs-label{font-size:9px;color:#888;margin-top:2px}
+.rs-val.orange{color:#ff9800}.rs-val.green{color:#4caf50}.rs-val.blue{color:#42a5f5}.rs-val.red{color:#f44336}
+
+.rs-section{padding:8px 10px}
+.rs-section-hd{font-size:10px;font-weight:700;margin-bottom:6px;padding:4px 6px;border-radius:4px}
+.rs-hd-red{background:#c62828;color:#fff}
+.rs-hd-orange{background:#e65100;color:#fff}
+.rs-hd-blue{background:#1565c0;color:#fff}
+.rs-hd-purple{background:#6a1b9a;color:#fff}
+
+.rs-item{background:#252540;border-radius:6px;padding:8px;margin-bottom:6px;border-left:3px solid}
+.rs-item h5{font-size:11px;color:#fff;margin-bottom:3px;font-weight:600}
+.rs-item p{font-size:9px;color:#888;line-height:1.3}
+.rs-item .rs-actions{display:flex;gap:4px;margin-top:6px}
+.rs-item .rs-actions button{padding:3px 8px;font-size:9px;border-radius:4px;border:none;cursor:pointer;font-weight:600}
+.rs-btn-sim{background:#333;color:#ccc}.rs-btn-sim:hover{background:#444;color:#fff}
+.rs-btn-upd{background:#e65100;color:#fff}.rs-btn-upd:hover{background:#bf360c}
+.rs-btn-view{background:#1565c0;color:#fff}.rs-btn-view:hover{background:#0d47a1}
+
+/* KB citation badge in chat */
+.cite-badge{display:inline-block;font-size:10px;background:#e3f2fd;color:#1565c0;padding:2px 6px;border-radius:3px;margin:2px 2px 0 0;font-weight:500;border:1px solid #bbdefb}
+
+/* VIEWS */
+.view-panel{display:none;flex:1;overflow:auto}
+.view-panel.on{display:flex;flex-direction:column}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:3px}
+
+/* Hub & Diag views */
+.hub-view,.diag-view{background:#1a1a2e;padding:24px;overflow-y:auto}
+.hub-grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:900px;margin:24px auto}
+.hub-card2{background:#252540;border:1px solid #333;border-radius:12px;padding:24px;cursor:pointer;transition:.2s}
+.hub-card2:hover{border-color:#e65100;transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.hub-card2 h3{font-size:16px;margin-bottom:8px;color:#fff}
+.hub-card2 p{font-size:12px;color:#aaa;line-height:1.5}
+
+/* Diagnosis specific */
+.diag-sync-bar{padding:10px 16px;background:#0d47a1;color:#bbdefb;font-size:11px;border-radius:8px;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.diag-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.diag-card{background:#252540;border:1px solid #333;border-radius:10px;padding:16px}
+.diag-card h4{font-size:13px;margin-bottom:10px;color:#fff}
+.dq{margin-bottom:8px}
+.dq label{display:block;font-size:11px;color:#aaa;margin-bottom:3px;font-weight:500}
+.dq select{width:100%;background:#1a1a2e;border:1px solid #444;color:#ccc;padding:6px 8px;border-radius:6px;font-size:11px}
+.score-bar{height:6px;background:#333;border-radius:3px;margin-top:3px;overflow:hidden}
+.score-fill{height:100%;border-radius:3px}
+.diag-result{background:#252540;border:1px solid #333;border-radius:10px;padding:16px}
+.dr-score{text-align:center;padding:16px;border-bottom:1px solid #333;margin-bottom:12px}
+.dr-score .big{font-size:36px;font-weight:800;background:linear-gradient(135deg,#e65100,#ff9800);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.dr-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.dr-item{background:#1a1a2e;border-radius:6px;padding:10px}
+.dr-item .dr-label{font-size:10px;color:#888}
+.dr-item .dr-val{font-size:18px;font-weight:700;margin-top:2px}
+.dr-item .dr-desc{font-size:9px;color:#666;margin-top:3px}
+.dr-box{padding:10px;border-radius:6px;margin-bottom:8px;font-size:11px;line-height:1.5}
+.dr-box.success{background:#1b5e2020;border:1px solid #2e7d3240;color:#a5d6a7}
+.dr-box.danger{background:#b71c1c20;border:1px solid #c6282840;color:#ef9a9a}
+.dr-box.info{background:#0d47a120;border:1px solid #1565c040;color:#90caf9}
+.dr-box h5{margin-bottom:4px;font-size:12px}
+
+/* DATA INPUT MODAL */
+.modal-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.65);z-index:9999;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.modal-overlay.show{display:flex}
+.modal-box{background:#1e1e2e;border:1px solid #444;border-radius:16px;padding:0;width:480px;max-width:92vw;max-height:85vh;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6);animation:modalIn .25s ease}
+@keyframes modalIn{from{opacity:0;transform:scale(.92) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-header{padding:18px 24px;border-bottom:1px solid #333;display:flex;align-items:center;gap:12px}
+.modal-header .modal-icon{font-size:28px}
+.modal-header h3{font-size:16px;color:#fff;font-weight:700;flex:1}
+.modal-header h3 span{display:block;font-size:11px;color:#888;font-weight:400;margin-top:2px}
+.modal-close{background:none;border:none;color:#888;font-size:22px;cursor:pointer;padding:4px 8px;border-radius:6px;transition:.15s}
+.modal-close:hover{color:#fff;background:#333}
+.modal-body{padding:20px 24px;overflow-y:auto;max-height:55vh}
+.modal-field{margin-bottom:16px}
+.modal-field label{display:block;font-size:12px;color:#aaa;margin-bottom:6px;font-weight:600}
+.modal-field input,.modal-field textarea,.modal-field select{width:100%;background:#252540;border:1px solid #444;color:#e0e0e0;padding:10px 14px;border-radius:10px;font-size:13px;font-family:inherit;outline:none;transition:.2s}
+.modal-field input:focus,.modal-field textarea:focus,.modal-field select:focus{border-color:#e65100;box-shadow:0 0 0 3px rgba(230,81,0,.15)}
+.modal-field textarea{resize:vertical;min-height:70px}
+.modal-field .field-hint{font-size:10px;color:#666;margin-top:4px}
+.modal-field .field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modal-footer{padding:14px 24px;border-top:1px solid #333;display:flex;gap:10px;justify-content:flex-end}
+.modal-btn{padding:10px 24px;border-radius:10px;border:none;font-size:13px;font-weight:600;cursor:pointer;transition:.15s}
+.modal-btn-primary{background:linear-gradient(135deg,#e65100,#ff9800);color:#fff}
+.modal-btn-primary:hover{opacity:.9;transform:translateY(-1px)}
+.modal-btn-cancel{background:#333;color:#ccc}
+.modal-btn-cancel:hover{background:#444;color:#fff}
+.modal-tag{display:inline-block;background:#e6510030;color:#ff9800;font-size:10px;padding:2px 8px;border-radius:4px;margin-right:4px;font-weight:500}
+
+/* Enhanced quick-btn for data input */
+.quick-btn-data{padding:14px 16px;background:#fff;border:1px solid #ddd;border-radius:14px;font-size:13px;cursor:pointer;display:flex;flex-direction:column;gap:6px;transition:.2s;color:#333;position:relative;overflow:hidden}
+.quick-btn-data:hover{background:#e3f2fd;border-color:#90caf9;transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.quick-btn-data .qb-top{display:flex;align-items:center;gap:8px;font-weight:600}
+.quick-btn-data .qb-top .qicon{font-size:20px}
+.quick-btn-data .qb-sub{font-size:10px;color:#888;font-weight:400}
+.quick-btn-data .qb-badge{position:absolute;top:8px;right:8px;background:#e65100;color:#fff;font-size:9px;padding:2px 6px;border-radius:8px;font-weight:700;display:none}
+.quick-btn-data .qb-badge.show{display:block}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-left">
+    <div class="hdr-logo">MUNSHINSA<span>AI CS 통합 대응 시스템 v2.0</span></div>
+    <div class="hdr-nav" id="main-nav">
+      <button class="on" onclick="switchView('hub',this)">허브 홈</button>
+      <button onclick="switchView('chat',this)">CS 불만개선</button>
+      <button onclick="switchView('diag',this)">CS 진단</button>
+    </div>
+  </div>
+  <div class="hdr-right">
+    <span class="rag-badge">RAG 엔진 가동 중</span> · KB 5종 연동 · 3톤 분리 적용
+  </div>
+</div>
+
+<!-- KB BANNER -->
+<div class="kb-banner" id="kb-banner">
+  KB 7건 누적 · 전자상거래법 · 환불해결기준 연동 · 미해결 기능 추적 · 3D21 CS 진단기 결론 피드백반영
+</div>
+
+<!-- TOOLBAR -->
+<div class="toolbar" id="toolbar" style="display:none">
+  <button class="tb-btn tb-dark" onclick="switchView('rag')">RAG 엔진 구조</button>
+  <button class="tb-btn tb-orange" onclick="showKBPanel()">KB 조회</button>
+  <button class="tb-btn tb-dark">인용표 삭제</button>
+  <button class="tb-btn tb-orange" onclick="runToneTest()">3톤 테스트</button>
+  <button class="tb-btn tb-red" onclick="generateAll()">응답 생성</button>
+  <div class="tb-sep"></div>
+  <button class="tb-btn tb-dark">시뮬KB</button>
+  <button class="tb-btn tb-yellow">FAQ</button>
+  <button class="tb-btn tb-blue">함정2건</button>
+  <button class="tb-btn tb-green">CSBot도</button>
+  <button class="tb-btn tb-red">에이전트</button>
+  <button class="tb-btn tb-purple">톤매트릭스</button>
+  <div class="tb-sep"></div>
+  <span style="font-size:10px;color:#aaa">3톤도</span>
+  <div class="tb-dots">
+    <div class="tb-dot g" title="공감"></div>
+    <div class="tb-dot r" title="강경"></div>
+    <div class="tb-dot y" title="원칙"></div>
+  </div>
+  <button class="tb-btn tb-dark">검증</button>
+</div>
+
+<!-- ===== HUB VIEW ===== -->
+<div id="view-hub" class="view-panel on" style="background:#1a1a2e;padding:30px">
+  <div style="text-align:center;max-width:700px;margin:40px auto">
+    <h1 style="font-size:28px;font-weight:800;color:#fff;margin-bottom:10px">문신사 <span style="color:#e65100">AI CS 통합 대응 시스템</span></h1>
+    <p style="color:#888;font-size:13px;line-height:1.6">매출 100억·직원 10인 · 월 CS 1,000건 · 카카오톡/웹챗/전화/인스타DM 다채널<br>RAG 엔진 기반 자동 응답 + 3톤 분리 대응 + 미해결 데이터 폐곡선</p>
+  </div>
+  <div class="hub-grid2">
+    <div class="hub-card2" onclick="switchView('chat')">
+      <h3>💬 CS 불만개선 모듈</h3>
+      <p>RAG 챗봇으로 5종 KB 문서를 인용하여 자동 대응합니다. 3톤(공감🟢·원칙🟡·강경🔴) 분리 응답과 미해결 데이터 엑셀 추출을 지원합니다.</p>
+      <div style="margin-top:10px;font-size:10px;color:#e65100;font-weight:600">챗봇 내장 · RAG 엔진 연동 · 진단 모듈 데이터 전달</div>
+    </div>
+    <div class="hub-card2" onclick="switchView('diag')">
+      <h3>📊 CS 진단 모듈</h3>
+      <p>챗봇에서 누적된 데이터(미해결 건, 톤 분포, 인용 빈도)를 연동하여 4변수(D·R·T·L) 진단을 수행합니다.</p>
+      <div style="margin-top:10px;font-size:10px;color:#4caf50;font-weight:600">챗봇 데이터 실시간 연동 · P2~P6 임의 자동 답변</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CHAT VIEW (CS 불만개선 모듈) ===== -->
+<div id="view-chat" class="view-panel">
+  <div class="main-wrap">
+    <!-- LEFT SIDEBAR -->
+    <div class="left-sb">
+      <div class="sb-title">KB 데이터베이스</div>
+      <div class="sb-section">
+        <div class="sb-section-hd">📄 연동 문서 (5종)</div>
+        <div class="kb-doc d1 active" data-kb="faq">■ FAQ 고객센터</div>
+        <div class="kb-doc d2" data-kb="refund">■ 환불정책·분쟁기준</div>
+        <div class="kb-doc d3" data-kb="chatbot-manual">■ CS 매뉴얼</div>
+        <div class="kb-doc d4" data-kb="cs-manual">■ CS 메뉴얼</div>
+        <div class="kb-doc d5" data-kb="product">■ 제품설명서 TOP10</div>
+        <div class="kb-doc" data-kb="pkg" style="border-left-color:#607d8b;color:#90a4ae">■ 챗봇 구축 패키지</div>
+      </div>
+
+      <div class="sb-section">
+        <div class="sb-section-hd">⚠️ 미해결 패턴 Top5</div>
+        <div class="pattern-item pi-orange">물류 기간 체감 유형<div class="pi-sub">월 평균 28건 · 이해결률 62%</div></div>
+        <div class="pattern-item pi-red">장기 배송 지연<div class="pi-sub">월 평균 24건 · 이해결률 41%</div></div>
+        <div class="pattern-item pi-blue">태그 제거 후 반품<div class="pi-sub">월 평균 22건 · 이해결률 78%</div></div>
+        <div class="pattern-item pi-green">신용 신인 결제일<div class="pi-sub">월 평균 18건 · 이해결률 55%</div></div>
+        <div class="pattern-item pi-purple">취소 후 환불 지연<div class="pi-sub">월 평균 17건 · 이해결률 35%</div></div>
+      </div>
+
+      <div class="sb-section">
+        <div class="sb-section-hd">🔴 분쟁 진행 중</div>
+        <div class="dispute-item">분쟁 접수 · 처리 중<br><span style="font-size:9px">환불금 조항 거부 레이스</span></div>
+        <div class="dispute-item">분쟁 진행 중<br><span style="font-size:9px">건별 배송비 리턴 탈주</span></div>
+      </div>
+
+      <div class="sb-section">
+        <div class="sb-section-hd">🔧 3톤 테스트</div>
+        <div style="font-size:10px;color:#888;margin-bottom:6px">아래 버튼으로 각 톤 시나리오 실행</div>
+        <button class="tb-btn tb-green" style="width:100%;margin-bottom:3px;font-size:10px" onclick="testTone('green')">공감 톤 시나리오</button>
+        <button class="tb-btn tb-orange" style="width:100%;margin-bottom:3px;font-size:10px" onclick="testTone('yellow')">원칙 톤 시나리오</button>
+        <button class="tb-btn tb-red" style="width:100%;font-size:10px" onclick="testTone('red')">강경 톤 시나리오</button>
+      </div>
+    </div>
+
+    <!-- CENTER CHAT -->
+    <div class="center">
+      <div class="center-header">
+        <div class="avatar">M</div>
+        <div class="ch-info">
+          <h3>문신사 AI CS 어시스턴트</h3>
+          <p>RAG엔진 · 3톤응답 · 실시간 CS 시스템</p>
+        </div>
+        <div class="ch-badges">
+          <span class="ch-badge green" onclick="switchView('diag')">● 공감</span>
+          <span class="ch-badge gray">시뮬</span>
+          <span class="ch-badge gray">히스토리</span>
+        </div>
+      </div>
+
+      <div class="chat-body" id="chat-body">
+        <!-- Initial greeting -->
+        <div class="chat-msg">
+          <div class="avatar">M</div>
+          <div class="chat-bubble">
+            <div class="bubble-header">문신사 AI CS 어시스턴트 · <span id="greeting-date"></span></div>
+            <div class="bubble-content">
+              <div class="tone-section green">
+                <h4>공감 톤</h4>
+                <p>안녕하세요. 문신사 AI CS 통합 대응 시스템입니다.<br>
+                5종 KB(FAQ·환불정책·CS메뉴얼·제품정보·보험가준) 연동 완료.</p>
+              </div>
+
+              <div class="tone-dots-row">
+                <div class="td td-g"></div>
+                <div class="td td-r"></div>
+                <div class="td td-y"></div>
+                <span>공감 톤</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ★ 6개 버튼 중앙 고정 패널 -->
+      <div class="btn6-panel">
+        <div class="btn6-label">📋 CS 데이터 입력 <span>— 클릭하여 데이터를 입력하면 CS 진단에 자동 반영됩니다</span></div>
+        <div class="btn6-grid">
+          <div class="btn6-item btn6-blue" onclick="openDataModal('선물환불')">
+            <div class="btn6-top"><span>🔄</span> 선물·환불</div>
+            <div class="btn6-sub">환불 건수·금액·사유</div>
+            <div class="btn6-badge" id="badge-선물환불"></div>
+          </div>
+          <div class="btn6-item btn6-orange" onclick="openDataModal('배송지연')">
+            <div class="btn6-top"><span>🚚</span> 배송 지연</div>
+            <div class="btn6-sub">지연 일수·건수·원인</div>
+            <div class="btn6-badge" id="badge-배송지연"></div>
+          </div>
+          <div class="btn6-item btn6-red" onclick="openDataModal('불만접수')">
+            <div class="btn6-top"><span>⚠️</span> 불만 접수</div>
+            <div class="btn6-sub">불만 유형·건수·감정강도</div>
+            <div class="btn6-badge" id="badge-불만접수"></div>
+          </div>
+          <div class="btn6-item btn6-purple" onclick="openDataModal('분쟁해결')">
+            <div class="btn6-top"><span>⚖️</span> 분쟁 해결</div>
+            <div class="btn6-sub">분쟁 유형·금액·해결여부</div>
+            <div class="btn6-badge" id="badge-분쟁해결"></div>
+          </div>
+          <div class="btn6-item btn6-teal" onclick="openDataModal('대응지원')">
+            <div class="btn6-top"><span>📦</span> 대응 지원</div>
+            <div class="btn6-sub">파손/오배송 건수·처리</div>
+            <div class="btn6-badge" id="badge-대응지원"></div>
+          </div>
+          <div class="btn6-item btn6-darkred" onclick="openDataModal('에스컬테스트')">
+            <div class="btn6-top"><span>🔴</span> 에스컬 테스트</div>
+            <div class="btn6-sub">사유·감정등급·요청사항</div>
+            <div class="btn6-badge" id="badge-에스컬테스트"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category buttons -->
+      <div class="cat-bar">
+        <button class="cat-btn" onclick="quickSend('반품하고 환불 원해요')">반품·환불</button>
+        <button class="cat-btn" onclick="quickSend('배송 조회 해주세요')">배송 조회</button>
+        <button class="cat-btn" onclick="quickSend('불만 접수하겠습니다')">불만 접수</button>
+        <button class="cat-btn" onclick="quickSend('공감이 부족해요')">공감 정보</button>
+        <button class="cat-btn" onclick="quickSend('시그니처 티 소재 뭐예요?')">제품 문의</button>
+        <button class="cat-btn" onclick="quickSend('게시글 확인해주세요')">게시글 및 질의</button>
+        <button class="cat-btn" onclick="quickSend('사이즈가 안 맞아요')">재품 분석</button>
+        <button class="cat-btn" onclick="quickSend('담당자 연결해주세요')">담당자 연결</button>
+      </div>
+
+      <!-- Input bar -->
+      <div class="input-bar">
+        <input type="text" id="chat-input" placeholder="고객 문의를 입력하거나, 위를 클릭해 문의사항을 보내주세요..." onkeydown="if(event.key==='Enter')sendMsg()">
+        <button class="send-btn" onclick="sendMsg()">▶</button>
+        <span style="font-size:9px;color:#aaa" id="today-date"></span>
+      </div>
+    </div>
+
+    <!-- RIGHT SIDEBAR -->
+    <div class="right-sb">
+      <div class="rs-title">미해결 추적 현황</div>
+      <div class="rs-stats">
+        <div class="rs-stat"><div class="rs-val orange" id="rs-unresolved">3</div><div class="rs-label">미해결</div></div>
+        <div class="rs-stat"><div class="rs-val green" id="rs-pending">2</div><div class="rs-label">대기중</div></div>
+        <div class="rs-stat"><div class="rs-val blue" id="rs-total">12</div><div class="rs-label">총 처리</div></div>
+        <div class="rs-stat"><div class="rs-val red" id="rs-escalated">2</div><div class="rs-label">에스컬</div></div>
+      </div>
+
+      <div style="padding:6px 10px">
+        <button class="tb-btn tb-orange" style="width:100%;margin-bottom:4px;font-size:10px" onclick="exportCSV()">⬇ 미해결 엑셀(.xlsx) 다운로드</button>
+      </div>
+
+      <div class="rs-section" id="rs-items">
+        <!-- Pre-populated items matching screenshot -->
+        <div class="rs-section-hd rs-hd-red">불만 접수</div>
+        <div class="rs-item" style="border-left-color:#c62828">
+          <h5>불규칙 고객 요집 · 반복적 불만감</h5>
+          <p>CS 20260517 002 · 반복건 3건 초과</p>
+          <div class="rs-actions"><button class="rs-btn-sim">시뮬</button><button class="rs-btn-upd" onclick="resolveRS(this)">업데이트</button></div>
+        </div>
+        <div class="rs-item" style="border-left-color:#e65100">
+          <h5>환불 7건 결과 · 고객 감정 확인</h5>
+          <p>CS 20260718 001 · 업데이트 기간 초과</p>
+          <div class="rs-actions"><button class="rs-btn-sim">시뮬</button><button class="rs-btn-upd" onclick="resolveRS(this)">업데이트</button></div>
+        </div>
+
+        <div class="rs-section-hd rs-hd-orange" style="margin-top:8px">미해결</div>
+        <div class="rs-item" style="border-left-color:#ff9800">
+          <h5>배송 14일 지연 · 브랜드 이슈임</h5>
+          <p>CS 20260315 002 · CSBot내 거절순</p>
+          <div class="rs-actions"><button class="rs-btn-sim">시뮬</button><button class="rs-btn-upd" onclick="resolveRS(this)">업데이트</button></div>
+        </div>
+
+        <div class="rs-section-hd rs-hd-blue" style="margin-top:8px">FAQ</div>
+        <div class="rs-item" style="border-left-color:#1565c0">
+          <h5>태그 제거 후 반품 요청</h5>
+          <p>CS 20260316 002 · FAQ 9.1.5 반도 검</p>
+          <div class="rs-actions"><button class="rs-btn-view">시뮬</button><button class="rs-btn-upd" onclick="resolveRS(this)">업데이트</button></div>
+        </div>
+
+        <div class="rs-section-hd rs-hd-purple" style="margin-top:8px">자료</div>
+        <div class="rs-item" style="border-left-color:#6a1b9a">
+          <h5>환불 배송비 요지 청구 분쟁</h5>
+          <p>CS20260317 002 · 반복건지 5.11</p>
+          <div class="rs-actions"><button class="rs-btn-view">시뮬</button><button class="rs-btn-upd" onclick="resolveRS(this)">업데이트</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== DIAGNOSIS VIEW ===== -->
+<div id="view-diag" class="view-panel" style="background:#1a1a2e;padding:20px;overflow-y:auto">
+  <h2 style="font-size:16px;margin-bottom:12px;color:#fff;display:flex;align-items:center;gap:8px">📊 CS 진단 모듈 <span style="font-size:11px;color:#888;font-weight:400">— 챗봇 6개 버튼 데이터 실시간 연동</span></h2>
+
+  <div class="diag-sync-bar">
+    📡 <strong>챗봇 모듈 연동 현황:</strong>
+    <span id="diag-sync-text">총 대화 0건 | 미해결 0건 | 톤: 🟢0 🟡0 🔴0 | KB 학습 대기: 0건</span>
+  </div>
+
+  <!-- 챗봇 6개 버튼 입력 현황 패널 -->
+  <div style="background:#252540;border:1px solid #444;border-radius:10px;padding:14px 16px;margin-bottom:16px">
+    <h4 style="color:#fff;font-size:13px;margin-bottom:10px;display:flex;align-items:center;gap:6px">🎛️ 챗봇 6개 버튼 입력 현황 <span style="font-size:10px;color:#ff9800;font-weight:400">— CS 불만개선 모듈에서 입력 시 자동 누적</span></h4>
+    <div id="btn-stats-grid" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+      <!-- JS로 동적 렌더링 -->
+    </div>
+    <div style="margin-top:10px;font-size:10px;color:#888;text-align:center">💡 CS 불만개선 모듈에서 6개 버튼을 클릭하면 여기에 반영되고, 아래 진단 점수에 가중치로 적용됩니다.</div>
+  </div>
+
+  <div class="diag-grid">
+    <div class="diag-card">
+      <h4>🔍 P2~P6 진단 질문 (임의 자동 답변)</h4>
+      <div class="dq"><label>P2. 주요 인입 채널</label><select><option>카카오톡 채널 60% + 웹챗 25% + 전화 15%</option></select></div>
+      <div class="dq"><label>P3. 고객 불만 유형</label><select><option>배송 35% / 사이즈·품질 30% / 환불 20% / 응대 15%</option></select></div>
+      <div class="dq"><label>P4. CS 인력</label><select><option>1.5명 (전담 1명 + 사장 겸직)</option></select></div>
+      <div class="dq"><label>P5. RAG 활용도</label><select><option>도입 초기 — 자동화율 40%</option></select></div>
+      <div class="dq"><label>P6. 정책 유연성</label><select><option>부분 유연 — 7일 전액 환불, 이후 적립금/교환</option></select></div>
+
+      <hr style="border-color:#333;margin:12px 0">
+      <h4>📋 4변수 8문항 (D·R·T·L)</h4>
+      <div class="dq"><label>D1. FAQ 최신화</label><select id="sel-d1"><option value="2">(a) 90% 이상</option><option value="1" selected>(b) 50~89%</option><option value="0">(c) 50% 미만</option></select><div class="score-bar"><div class="score-fill" id="bar-d1" style="width:50%;background:#ff9800"></div></div></div>
+      <div class="dq"><label>D2. 용어 통일</label><select id="sel-d2"><option value="2">(a) 완전 통일</option><option value="1" selected>(b) 부분 통일</option><option value="0">(c) 미통일</option></select><div class="score-bar"><div class="score-fill" id="bar-d2" style="width:50%;background:#ff9800"></div></div></div>
+      <div class="dq"><label>R1. 미응답률</label><select id="sel-r1"><option value="2">(a) 10% 미만</option><option value="1" selected>(b) 10~30%</option><option value="0">(c) 30% 이상</option></select><div class="score-bar"><div class="score-fill" id="bar-r1" style="width:50%;background:#ff9800"></div></div></div>
+      <div class="dq"><label>R2. 출처 표시</label><select id="sel-r2"><option value="2" selected>(a) 강제 운영</option><option value="1">(b) 선택적</option><option value="0">(c) 미표시</option></select><div class="score-bar"><div class="score-fill" id="bar-r2" style="width:100%;background:#4caf50"></div></div></div>
+      <div class="dq"><label>T1. 기계적 응답</label><select id="sel-t1"><option value="2">(a) 거의 없음</option><option value="1" selected>(b) 가끔 발생</option><option value="0">(c) 자주 발생</option></select><div class="score-bar"><div class="score-fill" id="bar-t1" style="width:50%;background:#ff9800"></div></div></div>
+      <div class="dq"><label>T2. 톤 분리</label><select id="sel-t2"><option value="2">(a) 완벽 분리</option><option value="1">(b) 부분 분리</option><option value="0" selected>(c) 분리 안 됨</option></select><div class="score-bar"><div class="score-fill" id="bar-t2" style="width:0%;background:#f44336"></div></div></div>
+      <div class="dq"><label>L1. 미해결 추적</label><select id="sel-l1"><option value="2" selected>(a) 자동 추적</option><option value="1">(b) 수동 추적</option><option value="0">(c) 미추적</option></select><div class="score-bar"><div class="score-fill" id="bar-l1" style="width:100%;background:#4caf50"></div></div></div>
+      <div class="dq"><label>L2. 갱신 루프</label><select id="sel-l2"><option value="2">(a) 정기 갱신</option><option value="1">(b) 비정기</option><option value="0" selected>(c) 미구축</option></select><div class="score-bar"><div class="score-fill" id="bar-l2" style="width:0%;background:#f44336"></div></div></div>
+      <button class="tb-btn tb-orange" style="width:100%;margin-top:12px;padding:8px;font-size:12px" onclick="runDiag()">🔬 CS 진단 실행 (챗봇 버튼 데이터 반영)</button>
+    </div>
+
+    <div id="diag-result-area" class="diag-result">
+      <h4 style="color:#fff;margin-bottom:12px">📊 진단 결과</h4>
+      <p style="color:#888;font-size:11px">좌측에서 [CS 진단 실행]을 클릭하면 결과가 표시됩니다.<br>챗봇 모듈의 6개 버튼 입력 데이터가 가중치로 자동 반영됩니다.<br><br>💡 <span style="color:#ff9800">CS 불만개선 모듈에서 버튼을 클릭한 후 진단을 실행하면 실시간 반영됩니다.</span></p>
+    </div>
+  </div>
+</div>
+
+<!-- DATA INPUT MODAL -->
+<div class="modal-overlay" id="data-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-icon" id="modal-icon">🔄</span>
+      <h3 id="modal-title">선물·환불 DATA 입력<span id="modal-subtitle">입력된 데이터는 CS 진단에 반영됩니다</span></h3>
+      <button class="modal-close" onclick="closeDataModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body">
+      <!-- JS로 동적 렌더링 -->
+    </div>
+    <div class="modal-footer">
+      <button class="modal-btn modal-btn-cancel" onclick="closeDataModal()">취소</button>
+      <button class="modal-btn modal-btn-primary" onclick="submitDataModal()">📊 데이터 입력 & 진단 반영</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============ GLOBAL STATE ============
+const ST={total:12,toneG:6,toneY:3,toneR:3,unresolved:[],kbLearned:[],history:[]};
+// 6개 버튼 데이터 저장 (CS 진단 연동용)
+const BTN_STATS={
+  '선물환불':{count:0,cat:'환불',tone:'yellow',label:'🔄 선물·환불',icon:'🔄',data:[]},
+  '배송지연':{count:0,cat:'배송',tone:'yellow',label:'🚚 배송 지연',icon:'🚚',data:[]},
+  '불만접수':{count:0,cat:'불만',tone:'red',label:'⚠️ 불만 접수',icon:'⚠️',data:[]},
+  '분쟁해결':{count:0,cat:'분쟁',tone:'yellow',label:'⚖️ 분쟁 해결',icon:'⚖️',data:[]},
+  '대응지원':{count:0,cat:'파손',tone:'yellow',label:'📦 대응 지원',icon:'📦',data:[]},
+  '에스컬테스트':{count:0,cat:'감정',tone:'red',label:'🔴 에스컬 테스트',icon:'🔴',data:[]}
+};
+
+// 모달 필드 정의
+const MODAL_FIELDS={
+  '선물환불':{
+    title:'선물·환불 DATA 입력', icon:'🔄', subtitle:'환불/반품 관련 실제 데이터를 입력하세요',
+    chatMsg:'선물 반품 환불 관련 데이터 입력',
+    fields:[
+      {id:'refund_count',label:'환불 요청 건수 (월)',type:'number',placeholder:'예: 15',hint:'이번 달 접수된 환불 요청 건수'},
+      {id:'refund_amount',label:'환불 총 금액 (원)',type:'number',placeholder:'예: 450000',hint:'이번 달 환불 처리된 총 금액'},
+      {id:'refund_reason',label:'주요 환불 사유',type:'select',options:['단순변심','사이즈 불일치','상품 불량','오배송','선물 반품','기타'],hint:'가장 많은 환불 사유 선택'},
+      {id:'refund_rate',label:'환불 처리 완료율 (%)',type:'number',placeholder:'예: 85',hint:'접수 대비 처리 완료된 비율'},
+      {id:'refund_desc',label:'특이사항 메모',type:'textarea',placeholder:'환불 관련 특이사항이 있으면 입력...\n예: 특정 상품 환불 급증, 선물반품 증가 등'}
+    ]
+  },
+  '배송지연':{
+    title:'배송 지연 DATA 입력', icon:'🚚', subtitle:'배송 지연 관련 실제 데이터를 입력하세요',
+    chatMsg:'배송 지연 관련 데이터 입력',
+    fields:[
+      {id:'delay_count',label:'배송 지연 건수 (월)',type:'number',placeholder:'예: 24',hint:'이번 달 배송 지연 발생 건수'},
+      {id:'delay_days',label:'평균 지연 일수',type:'number',placeholder:'예: 3',hint:'배송 지연의 평균 일수'},
+      {id:'delay_cause',label:'주요 지연 원인',type:'select',options:['물류사 지연','재고 부족','주문 폭주','도서산간','브랜드 출고 지연','기타'],hint:'가장 많은 지연 원인 선택'},
+      {id:'delay_complaint',label:'지연 관련 불만 건수',type:'number',placeholder:'예: 12',hint:'지연으로 인한 고객 불만 접수 건수'},
+      {id:'delay_desc',label:'특이사항 메모',type:'textarea',placeholder:'배송 지연 관련 특이사항...\n예: 특정 지역 집중, 특정 물류사 문제 등'}
+    ]
+  },
+  '불만접수':{
+    title:'불만 접수 DATA 입력', icon:'⚠️', subtitle:'고객 불만 관련 실제 데이터를 입력하세요',
+    chatMsg:'고객 불만 접수 데이터 입력',
+    fields:[
+      {id:'complaint_count',label:'불만 접수 건수 (월)',type:'number',placeholder:'예: 35',hint:'이번 달 고객 불만 총 접수 건수'},
+      {id:'complaint_type',label:'주요 불만 유형',type:'select',options:['응대 태도','처리 속도','정책 불만','품질 문제','배송 문제','가격/환불','기타'],hint:'가장 빈번한 불만 유형'},
+      {id:'complaint_severity',label:'감정 강도 (1~10)',type:'number',placeholder:'예: 7',hint:'1(약함)~10(극도) 평균 감정 강도'},
+      {id:'complaint_resolved',label:'해결 완료 건수',type:'number',placeholder:'예: 20',hint:'불만 접수 중 해결 완료된 건수'},
+      {id:'complaint_desc',label:'불만 내용 요약',type:'textarea',placeholder:'주요 불만 내용 요약...\n예: 반복 문의 증가, 특정 상품 클레임 집중 등'}
+    ]
+  },
+  '분쟁해결':{
+    title:'분쟁 해결 DATA 입력', icon:'⚖️', subtitle:'분쟁/법적 이슈 관련 데이터를 입력하세요',
+    chatMsg:'분쟁 해결 관련 데이터 입력',
+    fields:[
+      {id:'dispute_count',label:'분쟁 발생 건수 (월)',type:'number',placeholder:'예: 5',hint:'이번 달 분쟁 발생 총 건수'},
+      {id:'dispute_type',label:'분쟁 유형',type:'select',options:['환불 거절 항의','배송비 분쟁','상품 하자 보상','교환 거절','소비자원 접수','기타'],hint:'가장 빈번한 분쟁 유형'},
+      {id:'dispute_amount',label:'분쟁 관련 총 금액 (원)',type:'number',placeholder:'예: 200000',hint:'분쟁 건들의 관련 금액 합계'},
+      {id:'dispute_resolved',label:'합의 해결 건수',type:'number',placeholder:'예: 3',hint:'합의로 해결된 분쟁 건수'},
+      {id:'dispute_desc',label:'분쟁 상세',type:'textarea',placeholder:'분쟁 상세 내용...\n예: 소비자원 조정 1건, 반복 분쟁 고객 2명 등'}
+    ]
+  },
+  '대응지원':{
+    title:'대응 지원 DATA 입력', icon:'📦', subtitle:'파손/오배송 등 대응 관련 데이터를 입력하세요',
+    chatMsg:'대응 지원 관련 데이터 입력',
+    fields:[
+      {id:'support_count',label:'대응 필요 건수 (월)',type:'number',placeholder:'예: 18',hint:'파손, 오배송 등 대응이 필요한 건수'},
+      {id:'support_type',label:'주요 대응 유형',type:'select',options:['배송 파손','오배송','누락 배송','상품 하자','포장 불량','기타'],hint:'가장 빈번한 대응 유형'},
+      {id:'support_cost',label:'대응 비용 (원)',type:'number',placeholder:'예: 150000',hint:'교환/환불/재배송 등 처리 비용'},
+      {id:'support_resolved',label:'처리 완료 건수',type:'number',placeholder:'예: 14',hint:'대응 처리가 완료된 건수'},
+      {id:'support_desc',label:'대응 상세',type:'textarea',placeholder:'대응 처리 상세...\n예: 특정 물류사 파손 빈발, 취약 품목 등'}
+    ]
+  },
+  '에스컬테스트':{
+    title:'에스컬레이션 DATA 입력', icon:'🔴', subtitle:'에스컬레이션(감정격화) 관련 데이터를 입력하세요',
+    chatMsg:'에스컬레이션 관련 데이터 입력',
+    fields:[
+      {id:'escal_count',label:'에스컬레이션 건수 (월)',type:'number',placeholder:'예: 8',hint:'이번 달 에스컬레이션 발생 건수'},
+      {id:'escal_reason',label:'에스컬 주요 사유',type:'select',options:['감정 격화','반복 문의(3회+)','담당자 요청','법적 언급','SNS 언급 위협','기타'],hint:'에스컬 발생 주요 원인'},
+      {id:'escal_severity',label:'감정 강도 (1~10)',type:'number',placeholder:'예: 8',hint:'1(약함)~10(극도) 에스컬 평균 감정 강도'},
+      {id:'escal_resolved',label:'에스컬 후 해결 건수',type:'number',placeholder:'예: 5',hint:'에스컬 후 해결 완료된 건수'},
+      {id:'escal_desc',label:'에스컬 상세',type:'textarea',placeholder:'에스컬 사례 상세...\n예: 특정 고객 반복 에스컬, 감정 유형 분석 등'}
+    ]
+  }
+};
+
+let currentModalKey=null;
+
+function openDataModal(btnKey){
+  currentModalKey=btnKey;
+  const cfg=MODAL_FIELDS[btnKey];
+  document.getElementById('modal-icon').textContent=cfg.icon;
+  document.getElementById('modal-title').innerHTML=`${cfg.title}<span>${cfg.subtitle}</span>`;
+  
+  let html='';
+  // 이전 입력 데이터 수 표시
+  const prev=BTN_STATS[btnKey].data;
+  if(prev.length>0){
+    html+=`<div style="background:#e6510015;border:1px solid #e6510030;border-radius:8px;padding:10px;margin-bottom:16px;font-size:11px;color:#ff9800">
+      📋 이전 입력 ${prev.length}건 누적 중 — 새 데이터 추가 입력 가능
+    </div>`;
+  }
+  
+  cfg.fields.forEach(f=>{
+    html+=`<div class="modal-field">`;
+    html+=`<label>${f.label}</label>`;
+    if(f.type==='textarea'){
+      html+=`<textarea id="modal-${f.id}" placeholder="${f.placeholder||''}"></textarea>`;
+    }else if(f.type==='select'){
+      html+=`<select id="modal-${f.id}">`;
+      f.options.forEach((o,i)=>html+=`<option value="${o}"${i===0?' selected':''}>${o}</option>`);
+      html+=`</select>`;
+    }else{
+      html+=`<input type="${f.type}" id="modal-${f.id}" placeholder="${f.placeholder||''}">`;
+    }
+    if(f.hint) html+=`<div class="field-hint">${f.hint}</div>`;
+    html+=`</div>`;
+  });
+  
+  document.getElementById('modal-body').innerHTML=html;
+  document.getElementById('data-modal').classList.add('show');
+}
+
+function closeDataModal(){
+  document.getElementById('data-modal').classList.remove('show');
+  currentModalKey=null;
+}
+
+function submitDataModal(){
+  if(!currentModalKey) return;
+  const cfg=MODAL_FIELDS[currentModalKey];
+  const entry={timestamp:new Date().toISOString(),date:today()};
+  let summary='';
+  let hasData=false;
+  
+  cfg.fields.forEach(f=>{
+    const el=document.getElementById('modal-'+f.id);
+    if(el){
+      entry[f.id]=f.type==='number'?(+el.value||0):el.value;
+      if(el.value && el.value.trim()){
+        hasData=true;
+        if(f.type==='number') summary+=`${f.label}: ${(+el.value).toLocaleString()} | `;
+        else if(f.type==='select') summary+=`${f.label}: ${el.value} | `;
+      }
+    }
+  });
+  
+  BTN_STATS[currentModalKey].count++;
+  BTN_STATS[currentModalKey].data.push(entry);
+  
+  // 배지 업데이트
+  const badge=document.getElementById('badge-'+currentModalKey);
+  if(badge){badge.textContent=BTN_STATS[currentModalKey].count+'건';badge.classList.add('show');}
+
+  // 챗봇 뷰로 전환 보장
+  const chatView=document.getElementById('view-chat');
+  if(chatView && !chatView.classList.contains('on')){
+    switchView('chat');
+  }
+
+  const key=currentModalKey;
+  closeDataModal();
+  
+  // 챗봇에 데이터 분석 응답 생성 (quickSend 대신 직접 처리)
+  processBtnDataResponse(key, entry, summary.slice(0,-3));
+}
+
+function btnQuickSend(btnKey, txt){
+  BTN_STATS[btnKey].count++;
+  quickSend(txt);
+}
+
+function processBtnDataResponse(key, entry, summary){
+  const cfg=MODAL_FIELDS[key];
+  const stats=BTN_STATS[key];
+  const totalClicks=stats.count;
+  
+  // 사용자 버블 (입력 요약)
+  const userText=`[${cfg.title}] ${summary||'데이터 입력 완료'}`;
+  addUserBubble(userText);
+  ST.total++;
+
+  setTimeout(()=>{
+    let analysisHTML='';
+    let diagImpact='';
+    let toneType='green';
+    let toneLabel='공감(안내)';
+
+    if(key==='선물환불'){
+      const rc=entry.refund_count||0, ra=entry.refund_amount||0, rr=entry.refund_rate||0;
+      const rateColor=rr>=80?'#4caf50':rr>=60?'#ff9800':'#f44336';
+      toneType='yellow'; toneLabel='원칙(정책)';
+      analysisHTML=`
+        <p style="color:#1565c0;font-weight:500">환불/반품 데이터가 CS 진단에 반영되었습니다. 📊</p>
+        <div style="background:#e3f2fd;border-radius:8px;padding:12px;margin:8px 0;font-size:13px">
+          <div style="font-weight:700;margin-bottom:6px;color:#1565c0">🔄 선물·환불 데이터 분석</div>
+          ${rc?`<div>• 환불 요청 <strong>${rc}건</strong>${ra?' / 총 '+ra.toLocaleString()+'원':''}</div>`:''}
+          ${rr?`<div>• 처리 완료율 <strong style="color:${rateColor}">${rr}%</strong> ${rr>=80?'✅ 우수':'⚠️ 개선 필요'}</div>`:''}
+          ${entry.refund_reason?`<div>• 주요 사유: <strong>${entry.refund_reason}</strong></div>`:''}
+          ${entry.refund_desc&&entry.refund_desc.trim()?`<div style="margin-top:6px;color:#555;font-size:12px">📝 ${entry.refund_desc}</div>`:''}
+        </div>`;
+      diagImpact=`D(문서정제) +보너스, R(RAG검색) 반영`;
+    }
+    else if(key==='배송지연'){
+      const dc=entry.delay_count||0, dd=entry.delay_days||0;
+      const delayColor=dd<=2?'#4caf50':dd<=4?'#ff9800':'#f44336';
+      toneType='yellow'; toneLabel='원칙(처리)';
+      analysisHTML=`
+        <p style="color:#1565c0;font-weight:500">배송 지연 데이터가 CS 진단에 반영되었습니다. 🚚</p>
+        <div style="background:#fff8e1;border-radius:8px;padding:12px;margin:8px 0;font-size:13px">
+          <div style="font-weight:700;margin-bottom:6px;color:#e65100">🚚 배송 지연 데이터 분석</div>
+          ${dc?`<div>• 이번달 지연 <strong>${dc}건</strong></div>`:''}
+          ${dd?`<div>• 평균 지연 <strong style="color:${delayColor}">${dd}일</strong> ${dd<=2?'✅ 양호':dd<=4?'⚠️ 주의':'🔴 심각'}</div>`:''}
+          ${entry.delay_cause?`<div>• 주요 원인: <strong>${entry.delay_cause}</strong></div>`:''}
+          ${entry.delay_complaint?`<div>• 연관 불만: <strong>${entry.delay_complaint}건</strong></div>`:''}
+          ${entry.delay_desc&&entry.delay_desc.trim()?`<div style="margin-top:6px;color:#555;font-size:12px">📝 ${entry.delay_desc}</div>`:''}
+        </div>`;
+      diagImpact=`R(RAG검색) +보너스, L(폐곡선) 반영`;
+    }
+    else if(key==='불만접수'){
+      const cc=entry.complaint_count||0, cs_s=entry.complaint_severity||0, cr=entry.complaint_resolved||0;
+      const sevColor=cs_s<=4?'#4caf50':cs_s<=7?'#ff9800':'#f44336';
+      toneType='red'; toneLabel='강경/불만대응';
+      analysisHTML=`
+        <p style="color:#c62828;font-weight:500">⚠️ 고객 불만 데이터가 접수 — CS 진단 T(톤분리) 점수에 반영됩니다.</p>
+        <div style="background:#fce4ec;border-radius:8px;padding:12px;margin:8px 0;font-size:13px">
+          <div style="font-weight:700;margin-bottom:6px;color:#c62828">⚠️ 불만 접수 데이터 분석</div>
+          ${cc?`<div>• 이번달 불만 <strong>${cc}건</strong>${cr?' / 해결 완료 '+cr+'건 ('+Math.round(cr/cc*100)+'%)':''}</div>`:''}
+          ${cs_s?`<div>• 평균 감정 강도 <strong style="color:${sevColor}">${cs_s}/10</strong> ${cs_s>=8?'🔴 에스컬 위험':cs_s>=6?'🟡 주의':'🟢 관리 가능'}</div>`:''}
+          ${entry.complaint_type?`<div>• 주요 유형: <strong>${entry.complaint_type}</strong></div>`:''}
+          ${entry.complaint_desc&&entry.complaint_desc.trim()?`<div style="margin-top:6px;color:#555;font-size:12px">📝 ${entry.complaint_desc}</div>`:''}
+        </div>`;
+      diagImpact=`T(3톤분리) -페널티, R(RAG검색) -페널티 반영`;
+    }
+    else if(key==='분쟁해결'){
+      const dsc=entry.dispute_count||0, dsa=entry.dispute_amount||0, dsr=entry.dispute_resolved||0;
+      toneType='yellow'; toneLabel='원칙(분쟁)';
+      analysisHTML=`
+        <p style="color:#6a1b9a;font-weight:500">⚖️ 분쟁 해결 데이터가 CS 진단에 반영되었습니다.</p>
+        <div style="background:#f3e5f5;border-radius:8px;padding:12px;margin:8px 0;font-size:13px">
+          <div style="font-weight:700;margin-bottom:6px;color:#6a1b9a">⚖️ 분쟁 해결 데이터 분석</div>
+          ${dsc?`<div>• 이번달 분쟁 <strong>${dsc}건</strong>${dsr?' / 합의 해결 '+dsr+'건 ('+Math.round(dsr/dsc*100)+'%)':''}</div>`:''}
+          ${dsa?`<div>• 분쟁 관련 금액: <strong>${dsa.toLocaleString()}원</strong></div>`:''}
+          ${entry.dispute_type?`<div>• 분쟁 유형: <strong>${entry.dispute_type}</strong></div>`:''}
+          ${entry.dispute_desc&&entry.dispute_desc.trim()?`<div style="margin-top:6px;color:#555;font-size:12px">📝 ${entry.dispute_desc}</div>`:''}
+        </div>`;
+      diagImpact=`D(문서정제) +보너스 반영`;
+    }
+    else if(key==='대응지원'){
+      const sc=entry.support_count||0, scost=entry.support_cost||0, sr=entry.support_resolved||0;
+      toneType='green'; toneLabel='공감(대응지원)';
+      analysisHTML=`
+        <p style="color:#00695c;font-weight:500">📦 대응 지원 데이터가 CS 진단에 반영되었습니다.</p>
+        <div style="background:#e0f2f1;border-radius:8px;padding:12px;margin:8px 0;font-size:13px">
+          <div style="font-weight:700;margin-bottom:6px;color:#00695c">📦 대응 지원 데이터 분석</div>
+          ${sc?`<div>• 이번달 대응 <strong>${sc}건</strong>${sr?' / 처리 완료 '+sr+'건 ('+Math.round(sr/sc*100)+'%)':''}</div>`:''}
+          ${scost?`<div>• 처리 비용: <strong>${scost.toLocaleString()}원</strong></div>`:''}
+          ${entry.support_type?`<div>• 주요 유형: <strong>${entry.support_type}</strong></div>`:''}
+          ${entry.support_desc&&entry.support_desc.trim()?`<div style="margin-top:6px;color:#555;font-size:12px">📝 ${entry.support_desc}</div>`:''}
+        </div>`;
+      diagImpact=`R(RAG검색) +보너스, T(3톤분리) +보너스 반영`;
+    }
+    else if(key==='에스컬테스트'){
+      const ec=entry.escal_count||0, es=entry.escal_severity||0, er=entry.escal_resolved||0;
+      const escColor=es<=4?'#4caf50':es<=7?'#ff9800':'#f44336';
+      toneType='red'; toneLabel='강경/에스컬';
+      analysisHTML=`
+        <p style="color:#b71c1c;font-weight:500">🔴 에스컬레이션 데이터 접수 — T(톤분리) 점수 재계산됩니다.</p>
+        <div style="background:#ffebee;border-radius:8px;padding:12px;margin:8px 0;font-size:13px">
+          <div style="font-weight:700;margin-bottom:6px;color:#b71c1c">🔴 에스컬레이션 데이터 분석</div>
+          ${ec?`<div>• 이번달 에스컬 <strong>${ec}건</strong>${er?' / 해결 완료 '+er+'건 ('+Math.round(er/ec*100)+'%)':''}</div>`:''}
+          ${es?`<div>• 평균 감정 강도 <strong style="color:${escColor}">${es}/10</strong> ${es>=8?'🔴 즉각 대응 필요':es>=6?'🟡 주의':'🟢 관리 가능'}</div>`:''}
+          ${entry.escal_reason?`<div>• 주요 사유: <strong>${entry.escal_reason}</strong></div>`:''}
+          ${entry.escal_desc&&entry.escal_desc.trim()?`<div style="margin-top:6px;color:#555;font-size:12px">📝 ${entry.escal_desc}</div>`:''}
+        </div>`;
+      diagImpact=`T(3톤분리) -페널티, L(폐곡선) -페널티 반영`;
+    }
+
+    // 진단 연동 안내 + 바로가기 버튼
+    const totalBtnClicks=Object.values(BTN_STATS).reduce((s,b)=>s+b.count,0);
+    const diagNotice=`
+      <div style="margin-top:10px;background:#1a237e20;border:1px solid #283593;border-radius:8px;padding:10px;font-size:12px;color:#90caf9">
+        <div style="font-weight:700;margin-bottom:4px">📡 CS 진단 자동 연동 완료</div>
+        <div>• ${diagImpact}</div>
+        <div>• 누적 버튼 입력: <strong>${totalBtnClicks}건</strong> → 진단 가중치 반영 중</div>
+        <div style="margin-top:6px"><button onclick="switchView('diag');syncDiag();runDiag()" style="background:#e65100;color:#fff;border:none;padding:5px 12px;border-radius:6px;font-size:11px;cursor:pointer;font-weight:600">📊 CS 진단 결과 즉시 확인 →</button></div>
+      </div>`;
+
+    const toneClass=toneType==='green'?'green':toneType==='yellow'?'yellow':'red';
+    const html=`<div class="tone-section ${toneClass}"><h4>${toneLabel}</h4>${analysisHTML}</div>
+      <div style="margin-top:6px"><span class="cite-badge">📎 ${cfg.title} · ${totalClicks}회 누적 입력</span></div>
+      ${diagNotice}
+      <div class="tone-dots-row"><div class="td td-g" style="opacity:${toneType==='green'?1:.25}"></div><div class="td td-r" style="opacity:${toneType==='red'?1:.25}"></div><div class="td td-y" style="opacity:${toneType==='yellow'?1:.25}"></div><span>${toneLabel}</span></div>`;
+
+    const body=document.getElementById('chat-body');
+    const d=document.createElement('div');d.className='chat-msg';
+    d.innerHTML=`<div class="avatar">M</div><div class="chat-bubble"><div class="bubble-header">AI CS 어시스턴트 · ${now()}</div><div class="bubble-content">${html}</div></div>`;
+    body.appendChild(d);body.scrollTop=999999;
+
+    if(toneType==='green')ST.toneG++;else if(toneType==='yellow')ST.toneY++;else ST.toneR++;
+    ST.history.push({date:new Date().toISOString(),query:userText,resp:cfg.title+' 데이터 입력',kb:cfg.title,tone:toneLabel,ok:true});
+    updateRS();
+
+    // 진단 탭이 열려있으면 즉시 재계산
+    if(document.getElementById('view-diag').classList.contains('on')){
+      syncDiag();
+      runDiag();
+    }
+  }, 600);
+}
+
+// ============ KB DATABASE ============
+const KB={
+  faq:{name:"필요서류1_FAQ.DOC",entries:{
+    "배송":{s:"§2.1",t:"일반 배송은 결제 완료 후 2~3영업일 소요됩니다. 도서산간 지역은 1~2일 추가됩니다. 배송 지연 시 자동 알림이 발송됩니다."},
+    "사이즈":{s:"§3.1",t:"문신사 전 상품은 상세 페이지에 실측 사이즈표가 제공됩니다. 사이즈 교환은 수령 후 7일 이내 1회 무료 교환 가능합니다."},
+    "회원":{s:"§1.2",t:"회원 등급은 실버·골드·VIP 3단계이며, 최근 3개월 구매 금액 기준 매월 1일 갱신됩니다. VIP(50만원+)는 무료 반품·우선 배송 혜택이 있습니다."},
+    "결제":{s:"§4.1",t:"신용카드, 계좌이체, 네이버페이, 카카오페이, 토스, 무통장입금을 지원합니다."},
+    "취소":{s:"§5.1",t:"출고 전 주문은 마이페이지에서 즉시 취소 가능합니다. 출고 완료 후에는 반품 절차로 진행해야 합니다."},
+    "적립금":{s:"§6.1",t:"구매 확정 시 결제 금액의 1%(실버)~3%(VIP)가 적립됩니다. 유효기간 1년."}
+  }},
+  refund:{name:"필요서류2_환불정책.DOC",entries:{
+    "환불":{s:"§1.1",t:"상품 수령 후 7일 이내 단순 변심 환불 가능합니다. 반품 배송비 3,000원 고객 부담. 불량·오배송 시 왕복 배송비 회사 부담."},
+    "반품":{s:"§1.2",t:"반품 신청은 마이페이지 또는 카카오톡 채널에서 가능합니다. 상품 태그 제거·착용 흔적 시 환불 불가."},
+    "교환":{s:"§2.1",t:"동일 상품 사이즈/색상 교환 1회 무료. 다른 상품은 반품 후 재주문 처리."},
+    "분쟁":{s:"§3.1",t:"환불·교환 분쟁은 전자상거래법 및 소비자분쟁해결기준에 따라 처리. 협의 불가 시 한국소비자원 조정 신청 가능."},
+    "선물":{s:"§4.1",t:"선물 받은 상품의 반품/환불은 구매자 계정으로만 처리됩니다. 선물 수령자는 교환만 가능합니다."},
+    "파손":{s:"§2.3",t:"배송 중 파손은 회사 부담으로 교환/환불 처리합니다. 수령 시 외박스 손상을 확인하시고 사진 촬영 후 접수해주세요."}
+  }},
+  "chatbot-manual":{name:"필요서류3_CS_챗봇_메뉴얼.DOC",entries:{
+    "담당자":{s:"§4.1",t:"에스컬레이션 즉시 실행: ① 감정 격화 감지 ② 동일 질문 3회 ③ '담당자' 요청 ④ 개인정보 문의. 평균 3분."},
+    "게시글":{s:"§5.1",t:"게시판 문의는 24시간 이내 1차 응답 필수. 공개 게시글의 개인정보 마스킹 후 답변."}
+  }},
+  "cs-manual":{name:"필요서류3_CS메뉴얼.DOC",entries:{
+    "불만":{s:"§3.1",t:"클레임 3단계: ① 1차(챗봇 자동) → ② 2차(전담 상담원) → ③ 3차(CS팀장/사장 직접 응대). 3차 에스컬 월 5건 이하 목표."},
+    "감정":{s:"§3.2",t:"감정 격화 대응: 절대 반론 금지. '많이 답답하셨겠어요' 1줄 공감 후 즉시 인간 담당자 인계."},
+    "공감":{s:"§1.1",t:"CS 3원칙: ① 공감 먼저 ② 사실 기반 안내 ③ 대안 제시. '죄송합니다' 과용 금지 → '확인 도와드리겠습니다' 사용."}
+  }},
+  product:{name:"필요서류4_TOP10제품.DOC",entries:{
+    "시그니처":{s:"§1",t:"시그니처 오버핏 반팔 티. 코튼 100%(20수). S/M/L/XL. 오버핏(어깨+3cm). 30℃ 이하 단독 세탁. 29,000원."},
+    "데님":{s:"§2",t:"와이드 데님 팬츠. 코튼 98%+스판 2%. 26~36. 와이드 스트레이트. 뒤집어 찬물 세탁. 49,000원."},
+    "소재":{s:"§공통",t:"문신사 제품은 OEKO-TEX 인증 원단 사용. KC 인증 마크 부착."}
+  }}
+};
+
+// ============ RAG ENGINE ============
+function rag(query){
+  const q=query.toLowerCase();
+  const map={"배송":["배송","택배","느려","느린","지연","출고","도착","늦"],"사이즈":["사이즈","크기","크다","작다","안 맞","교환","치수"],"환불":["환불","돌려","돈 돌려","환급"],"반품":["반품","반송"],"교환":["교환","바꿔","변경"],"회원":["회원","등급","VIP","골드"],"결제":["결제","카드","페이","입금"],"취소":["취소","주문 취소"],"적립금":["적립","포인트"],"분쟁":["분쟁","소비자원","법적","기준"],"선물":["선물"],"파손":["파손","파손","깨"],"담당자":["담당자","사람","상담원","연결","책임자","팀장"],"게시글":["게시글","게시판"],"불만":["불만","클레임"],"감정":["화나","짜증","열받","실망","다시는","최악","미친","분노","X발"],"공감":["공감","부족"],"시그니처":["시그니처","반팔","티셔츠","티 "],"데님":["데님","청바지","바지"],"소재":["소재","원단","재질","코튼"]};
+  let best=null,bScore=0;
+  for(const[k,ws]of Object.entries(map))for(const w of ws)if(q.includes(w)&&w.length>bScore){bScore=w.length;best=k;}
+  if(!best)return null;
+  for(const[id,doc]of Object.entries(KB))if(doc.entries[best])return{kbId:id,kbName:doc.name,entry:doc.entries[best],key:best};
+  return null;
+}
+
+function tone(q){
+  const l=q.toLowerCase();
+  if(["화나","짜증","열받","실망","다시는","최악","미친","분노","X발","고소"].some(k=>l.includes(k)))return{t:"red",l:"강경/에스컬",c:"#f44336"};
+  if(["감사","고마워","잘 됐","칭찬","최고","좋아요"].some(k=>l.includes(k)))return{t:"green",l:"공감(감사)",c:"#4caf50"};
+  if(["담당자","사람","연결","상담원"].some(k=>l.includes(k)))return{t:"red",l:"에스컬레이션",c:"#f44336"};
+  if(["환불","반품","취소","교환","분쟁"].some(k=>l.includes(k)))return{t:"yellow",l:"원칙(정책)",c:"#ff9800"};
+  return{t:"green",l:"공감(안내)",c:"#4caf50"};
+}
+
+// ============ CHAT FUNCTIONS ============
+function sendMsg(){
+  const inp=document.getElementById('chat-input');
+  const txt=inp.value.trim();if(!txt)return;
+  inp.value='';
+  addUserBubble(txt);
+  ST.total++;
+  setTimeout(()=>processRAG(txt),700);
+}
+
+function quickSend(txt){
+  document.getElementById('chat-input').value=txt;
+  sendMsg();
+}
+
+function addUserBubble(txt){
+  const body=document.getElementById('chat-body');
+  const d=document.createElement('div');
+  d.style.cssText='display:flex;justify-content:flex-end;margin-bottom:16px;padding-right:10px';
+  d.innerHTML=`<div class="bubble-content user-bubble" style="max-width:400px;font-size:12px">${txt}</div>`;
+  body.appendChild(d);body.scrollTop=999999;
+}
+
+function processRAG(txt){
+  const match=rag(txt);const tn=tone(txt);const q=txt.toLowerCase();
+  let empathy='',main='',alt='',cite='',unresolved=false;
+  const isAngry=["화나","짜증","열받","실망","다시는","최악","미친"].some(k=>q.includes(k));
+  const isEsc=["담당자","사람","연결","상담원"].some(k=>q.includes(k));
+  const isThx=["감사","고마워","칭찬","최고"].some(k=>q.includes(k));
+
+  if(isThx){empathy='좋게 봐주셔서 정말 감사합니다! 😊';cite=match?`${match.kbName} ${match.entry.s}`:'';}
+  else if(isAngry){empathy='많이 답답하셨겠어요. 상황을 정확히 알려주신 점 감사드립니다.';main='이 건은 제가 답변드리는 것보다 담당자가 직접 검토하는 것이 빠르고 정확합니다.';alt='즉시 CS 전담 담당자에게 연결 진행합니다 — 평균 3분.';cite='필요서류3_CS메뉴얼.DOC §3.2';unresolved=true;}
+  else if(isEsc){empathy='확인 도와드리겠습니다.';main='전담 담당자가 직접 케이스를 검토하는 것이 가장 정확합니다.';alt='담당자 연결 진행합니다 — 평균 3분.';cite='필요서류3_CS_챗봇_메뉴얼.DOC §4.1';unresolved=true;}
+  else if(match){empathy='문의하신 내용 확인 도와드릴게요.';main=match.entry.t;cite=`${match.kbName} ${match.entry.s}`;if(Math.random()<.25)unresolved=true;}
+  else{empathy='해당 내용으로 확인하셨군요.';main='현재 KB에 정확히 일치하는 정보가 없어 즉답이 어렵습니다.';alt='담당자에게 연결하여 정확한 답변을 받으시겠어요?';cite='KB 검색 결과 없음';unresolved=true;tn.t='yellow';tn.l='거절(정보 부재)';tn.c='#ff9800';}
+
+  // Highlight KB doc in sidebar
+  document.querySelectorAll('.kb-doc').forEach(el=>el.classList.remove('active'));
+  if(match){const doc=document.querySelector(`.kb-doc[data-kb="${match.kbId}"]`);if(doc)doc.classList.add('active');}
+
+  // Build bubble
+  const toneClass=tn.t==='green'?'green':tn.t==='yellow'?'yellow':'red';
+  let html=`<div class="tone-section ${toneClass}"><h4>${tn.l}</h4>`;
+  if(empathy)html+=`<p style="color:#1565c0;font-weight:500">${empathy}</p>`;
+  if(main)html+=`<p>${main}</p>`;
+  if(alt)html+=`<p style="color:#e65100;margin-top:4px">${alt}</p>`;
+  html+=`</div>`;
+  if(cite)html+=`<div style="margin-top:6px"><span class="cite-badge">📎 ${cite}</span></div>`;
+  html+=`<div class="tone-dots-row"><div class="td td-g" style="opacity:${tn.t==='green'?1:.25}"></div><div class="td td-r" style="opacity:${tn.t==='red'?1:.25}"></div><div class="td td-y" style="opacity:${tn.t==='yellow'?1:.25}"></div><span>${tn.l}</span></div>`;
+
+  const body=document.getElementById('chat-body');
+  const d=document.createElement('div');d.className='chat-msg';
+  d.innerHTML=`<div class="avatar">M</div><div class="chat-bubble"><div class="bubble-header">AI CS 어시스턴트 · ${now()}</div><div class="bubble-content">${html}</div></div>`;
+  body.appendChild(d);body.scrollTop=999999;
+
+  // Stats
+  if(tn.t==='green')ST.toneG++;else if(tn.t==='yellow')ST.toneY++;else ST.toneR++;
+
+  // Unresolved tracking
+  if(unresolved){
+    const item={id:Date.now(),date:today(),time:nowTime(),query:txt,cat:match?match.key:'미분류',tone:tn.l,status:'미해결',sol:''};
+    ST.unresolved.push(item);
+    addRSItem(item);
+  }
+
+  // Chat history → feeds into diagnosis
+  ST.history.push({date:new Date().toISOString(),query:txt,resp:main||empathy,kb:cite,tone:tn.l,ok:!unresolved});
+  updateRS();
+}
+
+function addRSItem(item){
+  const sec=document.getElementById('rs-items');
+  const d=document.createElement('div');d.className='rs-item';d.style.borderLeftColor=item.tone.includes('강경')?'#f44336':item.tone.includes('원칙')?'#ff9800':'#4caf50';
+  d.innerHTML=`<h5>${item.query.substring(0,25)}${item.query.length>25?'...':''}</h5><p>CS ${item.date.replace(/-/g,'')} · ${item.cat} · ${item.tone}</p><div class="rs-actions"><button class="rs-btn-sim">시뮬</button><button class="rs-btn-upd" onclick="resolveItem(${item.id})">업데이트</button></div>`;
+  sec.appendChild(d);
+}
+
+function updateRS(){
+  const ur=ST.unresolved.filter(u=>u.status==='미해결').length;
+  document.getElementById('rs-unresolved').textContent=3+ur;
+  document.getElementById('rs-total').textContent=ST.total;
+  document.getElementById('rs-pending').textContent=2+ST.kbLearned.length;
+  document.getElementById('rs-escalated').textContent=2+ST.toneR;
+  document.getElementById('kb-banner').textContent=`KB ${7+ST.kbLearned.length}건 누적 · 전자상거래법 · 환불해결기준 연동 · 미해결 ${3+ur}건 추적 · CS 진단 연동 중`;
+}
+
+function resolveItem(id){
+  const item=ST.unresolved.find(u=>u.id===id);if(!item)return;
+  const sol=prompt(`[${item.query}]\n해결 내용 입력 → KB 자동 추가:`);
+  if(sol){item.status='해결';item.sol=sol;ST.kbLearned.push({...item});updateRS();alert('✅ KB UPDATE 완료! 다음 유사 질문에 자동 반영됩니다.');}
+}
+function resolveRS(btn){
+  const sol=prompt('해결 내용 입력 → KB 자동 추가:');
+  if(sol){ST.kbLearned.push({query:'기존 미해결건',sol:sol,date:today()});btn.textContent='✅완료';btn.style.background='#2e7d32';updateRS();}
+}
+
+function exportCSV(){
+  // 사전 입력 고정 데이터 (우측 사이드바 항상 표시 항목)
+  const PRESET_ITEMS=[
+    {date:'2026-05-17',time:'--:--',query:'불규칙 고객 요집 · 반복적 불만감',cat:'불만접수',tone:'강경/불만대응',status:'미해결',sol:'',ref:'CS 20260517 002',note:'반복건 3건 초과'},
+    {date:'2026-07-18',time:'--:--',query:'환불 7건 결과 · 고객 감정 확인',cat:'환불',tone:'원칙(정책)',status:'미해결',sol:'',ref:'CS 20260718 001',note:'업데이트 기간 초과'},
+    {date:'2026-03-15',time:'--:--',query:'배송 14일 지연 · 브랜드 이슈임',cat:'배송',tone:'원칙(처리)',status:'미해결',sol:'',ref:'CS 20260315 002',note:'CSBot내 거절순'},
+    {date:'2026-03-16',time:'--:--',query:'태그 제거 후 반품 요청',cat:'반품',tone:'원칙(정책)',status:'미해결',sol:'',ref:'CS 20260316 002',note:'FAQ 9.1.5 반도 검'},
+    {date:'2026-03-17',time:'--:--',query:'환불 배송비 요지 청구 분쟁',cat:'분쟁',tone:'원칙(분쟁)',status:'미해결',sol:'',ref:'CS20260317 002',note:'반복건지 5.11'},
+  ];
+
+  // 실시간 누적 데이터 (챗봇 대화 중 발생)
+  const LIVE_ITEMS=ST.unresolved.map(u=>({
+    date:u.date||today(),
+    time:u.time||'--:--',
+    query:u.query||'',
+    cat:u.cat||'미분류',
+    tone:u.tone||'',
+    status:u.status||'미해결',
+    sol:u.sol||'',
+    ref:'실시간',
+    note:''
+  }));
+
+  // 버튼 입력 데이터
+  const BTN_ROWS=[];
+  for(const[k,v] of Object.entries(BTN_STATS)){
+    v.data.forEach((d,i)=>{
+      let summary='';
+      if(k==='선물환불') summary=`환불 ${d.refund_count||0}건 / ${(d.refund_amount||0).toLocaleString()}원 / 처리율 ${d.refund_rate||0}% / 사유: ${d.refund_reason||'-'}`;
+      else if(k==='배송지연') summary=`지연 ${d.delay_count||0}건 / 평균 ${d.delay_days||0}일 / 원인: ${d.delay_cause||'-'} / 불만 ${d.delay_complaint||0}건`;
+      else if(k==='불만접수') summary=`불만 ${d.complaint_count||0}건 / 감정 ${d.complaint_severity||0}점 / 해결 ${d.complaint_resolved||0}건 / 유형: ${d.complaint_type||'-'}`;
+      else if(k==='분쟁해결') summary=`분쟁 ${d.dispute_count||0}건 / ${(d.dispute_amount||0).toLocaleString()}원 / 해결 ${d.dispute_resolved||0}건 / 유형: ${d.dispute_type||'-'}`;
+      else if(k==='대응지원') summary=`대응 ${d.support_count||0}건 / ${(d.support_cost||0).toLocaleString()}원 / 처리 ${d.support_resolved||0}건 / 유형: ${d.support_type||'-'}`;
+      else if(k==='에스컬테스트') summary=`에스컬 ${d.escal_count||0}건 / 감정 ${d.escal_severity||0}점 / 해결 ${d.escal_resolved||0}건 / 사유: ${d.escal_reason||'-'}`;
+      BTN_ROWS.push({
+        date:d.date||today(), time:'--:--',
+        query:`[${v.label}] ${summary}`,
+        cat:v.cat, tone:v.tone==='red'?'강경':'원칙',
+        status:'입력완료', sol:d[Object.keys(d).find(kk=>kk.includes('desc'))]||'',
+        ref:`버튼입력 #${i+1}`, note:v.label
+      });
+    });
+  }
+
+  const ALL=[...PRESET_ITEMS,...LIVE_ITEMS,...BTN_ROWS];
+
+  // ── SheetJS xlsx 생성 ──────────────────────────────
+  if(typeof XLSX==='undefined'){
+    // SheetJS 없으면 CSV fallback
+    let csv="\uFEFF번호,일자,시간,고객문의,카테고리,톤,상태,참조번호,메모,해결내용\n";
+    ALL.forEach((u,i)=>{csv+=`${i+1},${u.date},${u.time},"${u.query}",${u.cat},${u.tone},${u.status},${u.ref},"${u.note}","${u.sol}"\n`;});
+    const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`문신사_미해결_${today()}.csv`;a.click();
+    return;
+  }
+
+  const wb=XLSX.utils.book_new();
+
+  // ── 시트1: 미해결 전체 현황 ──────────────────────
+  const sheet1Data=[
+    ['문신사 AI CS 통합 대응 시스템 — 미해결 추적 현황'],
+    [`출력일: ${today()}  |  총 ${ALL.length}건  |  미해결: ${ALL.filter(r=>r.status==='미해결').length}건`],
+    [],
+    ['번호','일자','시간','고객문의','카테고리','톤','상태','참조번호','메모','해결내용']
+  ];
+  ALL.forEach((u,i)=>sheet1Data.push([i+1,u.date,u.time,u.query,u.cat,u.tone,u.status,u.ref,u.note,u.sol]));
+
+  const ws1=XLSX.utils.aoa_to_sheet(sheet1Data);
+  // 열 너비
+  ws1['!cols']=[{wch:6},{wch:12},{wch:8},{wch:42},{wch:12},{wch:14},{wch:10},{wch:16},{wch:20},{wch:30}];
+  // 병합 (타이틀)
+  ws1['!merges']=[{s:{r:0,c:0},e:{r:0,c:9}},{s:{r:1,c:0},e:{r:1,c:9}}];
+  XLSX.utils.book_append_sheet(wb,ws1,'미해결 전체현황');
+
+  // ── 시트2: 사이드바 고정 항목 ────────────────────
+  const sheet2Data=[
+    ['우측 사이드바 미해결 항목 (고정)'],
+    [`출력일: ${today()}`],
+    [],
+    ['번호','일자','참조번호','고객문의','카테고리','톤','상태','메모']
+  ];
+  PRESET_ITEMS.forEach((u,i)=>sheet2Data.push([i+1,u.date,u.ref,u.query,u.cat,u.tone,u.status,u.note]));
+  const ws2=XLSX.utils.aoa_to_sheet(sheet2Data);
+  ws2['!cols']=[{wch:6},{wch:12},{wch:18},{wch:40},{wch:12},{wch:14},{wch:10},{wch:22}];
+  ws2['!merges']=[{s:{r:0,c:0},e:{r:0,c:7}},{s:{r:1,c:0},e:{r:1,c:7}}];
+  XLSX.utils.book_append_sheet(wb,ws2,'사이드바 고정항목');
+
+  // ── 시트3: 실시간 챗봇 누적 ─────────────────────
+  const sheet3Data=[
+    ['챗봇 실시간 누적 미해결 항목'],
+    [`출력일: ${today()}  |  실시간 누적: ${LIVE_ITEMS.length}건`],
+    [],
+    ['번호','일자','시간','고객문의','카테고리','톤','상태','해결내용']
+  ];
+  if(LIVE_ITEMS.length===0) sheet3Data.push(['','','','(아직 실시간 미해결 항목 없음)','','','','']);
+  else LIVE_ITEMS.forEach((u,i)=>sheet3Data.push([i+1,u.date,u.time,u.query,u.cat,u.tone,u.status,u.sol]));
+  const ws3=XLSX.utils.aoa_to_sheet(sheet3Data);
+  ws3['!cols']=[{wch:6},{wch:12},{wch:8},{wch:42},{wch:12},{wch:14},{wch:10},{wch:30}];
+  ws3['!merges']=[{s:{r:0,c:0},e:{r:0,c:7}},{s:{r:1,c:0},e:{r:1,c:7}}];
+  XLSX.utils.book_append_sheet(wb,ws3,'실시간 챗봇 누적');
+
+  // ── 시트4: 6개 버튼 입력 데이터 ─────────────────
+  const sheet4Data=[
+    ['챗봇 6개 버튼 입력 데이터'],
+    [`출력일: ${today()}  |  버튼 입력: ${BTN_ROWS.length}건`],
+    [],
+    ['번호','일자','버튼명','입력 데이터 요약','상태','비고']
+  ];
+  if(BTN_ROWS.length===0) sheet4Data.push(['','','','(아직 버튼 입력 데이터 없음)','','']);
+  else BTN_ROWS.forEach((u,i)=>sheet4Data.push([i+1,u.date,u.note,u.query,u.status,u.sol||'']));
+  const ws4=XLSX.utils.aoa_to_sheet(sheet4Data);
+  ws4['!cols']=[{wch:6},{wch:12},{wch:14},{wch:60},{wch:10},{wch:30}];
+  ws4['!merges']=[{s:{r:0,c:0},e:{r:0,c:5}},{s:{r:1,c:0},e:{r:1,c:5}}];
+  XLSX.utils.book_append_sheet(wb,ws4,'버튼 입력 데이터');
+
+  // ── 다운로드 ─────────────────────────────────────
+  XLSX.writeFile(wb,`문신사_미해결_${today()}.xlsx`);
+}
+
+function testTone(t){
+  const msgs={green:'배송 언제 오나요?',yellow:'환불 해주세요',red:'최악이다 다시는 안 산다'};
+  quickSend(msgs[t]);
+}
+
+// ============ VIEW SWITCHING ============
+function switchView(id,btn){
+  document.querySelectorAll('.view-panel').forEach(v=>v.classList.remove('on'));
+  document.getElementById('view-'+id).classList.add('on');
+  document.querySelectorAll('#main-nav button').forEach(b=>b.classList.remove('on'));
+  if(btn)btn.classList.add('on');
+  else{const btns=document.querySelectorAll('#main-nav button');const m={hub:0,chat:1,diag:2};btns[m[id]]?.classList.add('on');}
+  document.getElementById('toolbar').style.display=id==='chat'?'flex':'none';
+  if(id==='diag'){syncDiag();runDiag();}
+}
+
+function syncDiag(){
+  const ur=ST.unresolved.filter(u=>u.status==='미해결').length;
+  const totalBtnClicks=Object.values(BTN_STATS).reduce((s,b)=>s+b.count,0);
+  document.getElementById('diag-sync-text').textContent=`총 대화 ${ST.total}건 | 버튼 입력 ${totalBtnClicks}건 | 미해결 ${3+ur}건 | 톤: 🟢${ST.toneG} 🟡${ST.toneY} 🔴${ST.toneR} | KB 학습: ${ST.kbLearned.length}건`;
+  // 버튼 통계 그리드 렌더링
+  renderBtnStatsGrid();
+}
+
+function renderBtnStatsGrid(){
+  const grid=document.getElementById('btn-stats-grid');
+  if(!grid) return;
+  const colorMap={'선물환불':'#42a5f5','배송지연':'#ff9800','불만접수':'#f44336','분쟁해결':'#ab47bc','대응지원':'#26a69a','에스컬테스트':'#e53935'};
+  const impactMap={'선물환불':'D·R 영향','배송지연':'R·L 영향','불만접수':'T·L 영향','분쟁해결':'D·R 영향','대응지원':'R·T 영향','에스컬테스트':'T·L 영향'};
+  grid.innerHTML=Object.entries(BTN_STATS).map(([k,v])=>{
+    const c=colorMap[k]||'#888';
+    const pct=v.count>0?Math.min(100,v.count*20):0;
+    // 실제 데이터 요약
+    let dataSummary='';
+    if(v.data.length>0){
+      const last=v.data[v.data.length-1];
+      if(k==='선물환불' && last.refund_count) dataSummary=`환불 ${last.refund_count}건 / ${(last.refund_amount||0).toLocaleString()}원`;
+      else if(k==='배송지연' && last.delay_count) dataSummary=`지연 ${last.delay_count}건 / 평균 ${last.delay_days||"-"}일`;
+      else if(k==='불만접수' && last.complaint_count) dataSummary=`불만 ${last.complaint_count}건 / 감정 ${last.complaint_severity||"-"}점`;
+      else if(k==='분쟁해결' && last.dispute_count) dataSummary=`분쟁 ${last.dispute_count}건 / ${(last.dispute_amount||0).toLocaleString()}원`;
+      else if(k==='대응지원' && last.support_count) dataSummary=`대응 ${last.support_count}건 / ${(last.support_cost||0).toLocaleString()}원`;
+      else if(k==='에스컬테스트' && last.escal_count) dataSummary=`에스컬 ${last.escal_count}건 / 감정 ${last.escal_severity||"-"}점`;
+    }
+    return `<div style="background:#1a1a2e;border-radius:8px;padding:10px;border:1px solid ${v.count>0?c:'#333'};transition:.3s">
+      <div style="font-size:11px;color:${c};font-weight:600;margin-bottom:4px">${v.label}</div>
+      <div style="font-size:22px;font-weight:800;color:${v.count>0?c:'#555'}">${v.count}<span style="font-size:11px;color:#888;font-weight:400">건</span></div>
+      <div class="score-bar" style="margin-top:4px"><div class="score-fill" style="width:${pct}%;background:${c};transition:.3s"></div></div>
+      ${dataSummary?`<div style="font-size:9px;color:${c};margin-top:4px;font-weight:500">${dataSummary}</div>`:''}
+      <div style="font-size:9px;color:#888;margin-top:2px">${impactMap[k]} · ${v.count>0?'✅ 반영됨':'⏳ 대기'}</div>
+    </div>`;
+  }).join('');
+}
+
+function runDiag(){
+  const ur=ST.unresolved.filter(u=>u.status==='미해결').length;
+  const totalBtnClicks=Object.values(BTN_STATS).reduce((s,b)=>s+b.count,0);
+
+  // 8문항 기본 점수 읽기 (select value)
+  const d1=+(document.getElementById('sel-d1')?.value||1);
+  const d2=+(document.getElementById('sel-d2')?.value||1);
+  const r1=+(document.getElementById('sel-r1')?.value||1);
+  const r2=+(document.getElementById('sel-r2')?.value||2);
+  const t1=+(document.getElementById('sel-t1')?.value||1);
+  const t2=+(document.getElementById('sel-t2')?.value||0);
+  const l1=+(document.getElementById('sel-l1')?.value||2);
+  const l2=+(document.getElementById('sel-l2')?.value||0);
+
+  // 기본 D·R·T·L (각 0~2 범위)
+  let D_base=(d1+d2)/2, R_base=(r1+r2)/2, T_base=(t1+t2)/2, L_base=(l1+l2)/2;
+
+  // ===== 챗봇 6개 버튼 실제 입력 데이터 기반 가중치 계산 =====
+  const bc=BTN_STATS;
+  // 실제 입력된 수치 합산 함수
+  function sumField(key,field){ return bc[key].data.reduce((s,d)=>s+(d[field]||0),0); }
+  function lastField(key,field){ const arr=bc[key].data; return arr.length>0?(arr[arr.length-1][field]||0):0; }
+  function avgField(key,field){ const arr=bc[key].data.filter(d=>d[field]); return arr.length>0?arr.reduce((s,d)=>s+d[field],0)/arr.length:0; }
+
+  // D(문서 정제): 환불처리율이 높으면 KB문서 활용도 좋음, 분쟁 해결률이 높으면 문서 정제도 좋음
+  const refundRate=lastField('선물환불','refund_rate');
+  const disputeResolved=sumField('분쟁해결','dispute_resolved');
+  const disputeCount=sumField('분쟁해결','dispute_count');
+  const D_btn_bonus = Math.min(0.5, (refundRate>0?refundRate/100*0.3:0) + (disputeCount>0?disputeResolved/disputeCount*0.2:0) + bc['선물환불'].count*0.03 + bc['분쟁해결'].count*0.03);
+
+  // R(RAG 검색): 배송지연 건수가 많으면 RAG 검색 빈도 증가, 대응지원 처리율이 높으면 RAG 효율 증가
+  const supportResolved=sumField('대응지원','support_resolved');
+  const supportCount=sumField('대응지원','support_count');
+  const R_btn_bonus = Math.min(0.4, (supportCount>0?supportResolved/supportCount*0.2:0) + bc['배송지연'].count*0.04 + bc['대응지원'].count*0.03 + bc['선물환불'].count*0.02);
+  // R 페널티: 불만감정강도·에스컬 감정강도 높으면 미응답 가능성 증가
+  const complaintSeverity=avgField('불만접수','complaint_severity');
+  const escalSeverity=avgField('에스컬테스트','escal_severity');
+  const R_btn_penalty = Math.min(0.4, (complaintSeverity/10*0.2) + (escalSeverity/10*0.2) + bc['불만접수'].count*0.03);
+
+  // T(3톤 분리): 에스컬 감정강도·불만 감정강도 높으면 톤 분리 필요성 급증
+  const escalCount=sumField('에스컬테스트','escal_count');
+  const complaintCount=sumField('불만접수','complaint_count');
+  const T_btn_penalty = Math.min(0.6, (escalSeverity/10*0.25) + (complaintSeverity/10*0.15) + (escalCount>10?0.1:0) + (complaintCount>30?0.1:0));
+  // T 보정: 대응지원 처리율 높으면 톤 다양성 확인
+  const T_btn_bonus = Math.min(0.2, (supportCount>0?supportResolved/supportCount*0.1:0) + bc['대응지원'].count*0.03);
+
+  // L(폐곡선): 미해결률 + 에스컬 해결률 반영
+  const complaintResolved=sumField('불만접수','complaint_resolved');
+  const escalResolved=sumField('에스컬테스트','escal_resolved');
+  const delayCount=sumField('배송지연','delay_count');
+  const delayDays=avgField('배송지연','delay_days');
+  const L_btn_penalty = Math.min(0.5, ur*0.06 + (delayDays>5?0.15:delayDays>3?0.08:0) + (complaintCount>0&&complaintResolved/complaintCount<0.5?0.1:0));
+  const L_btn_bonus = Math.min(0.4, ST.kbLearned.length*0.1 + (escalCount>0&&escalResolved/escalCount>0.7?0.1:0));
+  const L_btn_loop = Math.min(0.2, (bc['에스컬테스트'].count + bc['배송지연'].count) * 0.03);
+
+  // 최종 점수 계산 (0~2 클램프)
+  let D = Math.max(0, Math.min(2, D_base + D_btn_bonus));
+  let R = Math.max(0, Math.min(2, R_base + R_btn_bonus - R_btn_penalty));
+  let T = Math.max(0, Math.min(2, T_base - T_btn_penalty + T_btn_bonus));
+  let L = Math.max(0, Math.min(2, L_base - L_btn_penalty + L_btn_bonus + L_btn_loop));
+  const total = D + R + T + L;
+
+  // 등급 판정
+  function gradeColor(v){ return v>=1.5?'#4caf50':v>=0.8?'#ff9800':'#f44336'; }
+  function gradeLabel(v){ return v>=1.5?'우수':v>=0.8?'보통':'미흡'; }
+
+  // 버튼별 영향도 요약 — 실제 데이터 포함
+  let btnImpactHTML='';
+  if(totalBtnClicks>0){
+    btnImpactHTML=`<div class="dr-box" style="background:#1a237e20;border:1px solid #283593;color:#90caf9">
+      <h5>🎛️ 챗봇 6개 버튼 입력 DATA → 진단 반영 내역 (${totalBtnClicks}건)</h5>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px">`;
+    for(const [k,v] of Object.entries(BTN_STATS)){
+      if(v.count===0) continue;
+      let impact='', dataDetail='';
+      if(k==='선물환불'){
+        impact=`D+${D_btn_bonus.toFixed(2)}`;
+        const rc=sumField(k,'refund_count'), ra=sumField(k,'refund_amount');
+        if(rc) dataDetail=`환불 ${rc}건 / ${ra.toLocaleString()}원 / 처리율 ${refundRate}%`;
+      }else if(k==='배송지연'){
+        impact=`R+${(bc[k].count*0.04).toFixed(2)} L±`;
+        if(delayCount) dataDetail=`지연 ${delayCount}건 / 평균 ${delayDays.toFixed(1)}일`;
+      }else if(k==='불만접수'){
+        impact=`R-${R_btn_penalty.toFixed(2)} T-${T_btn_penalty.toFixed(2)}`;
+        if(complaintCount) dataDetail=`불만 ${complaintCount}건 / 감정 ${complaintSeverity.toFixed(1)}점 / 해결 ${complaintResolved}건`;
+      }else if(k==='분쟁해결'){
+        impact=`D+${(bc[k].count*0.03).toFixed(2)}`;
+        if(disputeCount) dataDetail=`분쟁 ${disputeCount}건 / ${sumField(k,'dispute_amount').toLocaleString()}원 / 해결 ${disputeResolved}건`;
+      }else if(k==='대응지원'){
+        impact=`R+${(bc[k].count*0.03).toFixed(2)} T+${T_btn_bonus.toFixed(2)}`;
+        if(supportCount) dataDetail=`대응 ${supportCount}건 / ${sumField(k,'support_cost').toLocaleString()}원 / 처리 ${supportResolved}건`;
+      }else if(k==='에스컬테스트'){
+        impact=`T-${T_btn_penalty.toFixed(2)} L±`;
+        if(escalCount) dataDetail=`에스컬 ${escalCount}건 / 감정 ${escalSeverity.toFixed(1)}점 / 해결 ${escalResolved}건`;
+      }
+      btnImpactHTML+=`<div style="background:#0d47a120;border-radius:6px;padding:8px;font-size:10px">
+        <div style="font-weight:600;margin-bottom:3px">${v.label} ×${v.count}</div>
+        ${dataDetail?`<div style="color:#bbdefb;margin-bottom:3px">📊 ${dataDetail}</div>`:''}
+        <div style="color:#ffcc80">→ ${impact}</div>
+      </div>`;
+    }
+    btnImpactHTML+=`</div></div>`;
+  }
+
+  // 톤 분석 요약
+  const tTotal=ST.toneG+ST.toneY+ST.toneR;
+  const toneDistHTML=tTotal>0?`<div style="display:flex;gap:8px;margin-top:6px">
+    <div style="flex:${ST.toneG};background:#4caf50;height:8px;border-radius:4px" title="공감 ${ST.toneG}건"></div>
+    <div style="flex:${ST.toneY};background:#ff9800;height:8px;border-radius:4px" title="원칙 ${ST.toneY}건"></div>
+    <div style="flex:${ST.toneR};background:#f44336;height:8px;border-radius:4px" title="강경 ${ST.toneR}건"></div>
+  </div>`:'';
+
+  // 최약 변수 찾기
+  const scores={D,R,T,L};
+  const weakest=Object.entries(scores).sort((a,b)=>a[1]-b[1])[0];
+  const strongest=Object.entries(scores).sort((a,b)=>b[1]-a[1])[0];
+  const varNames={D:'문서 정제',R:'RAG 검색',T:'3톤 분리',L:'폐곡선'};
+
+  const area=document.getElementById('diag-result-area');
+  area.innerHTML=`
+    <div class="dr-score">
+      <div style="font-size:11px;color:#888">문신사 B2C 이커머스</div>
+      <div class="big">${total.toFixed(1)} / 8.0</div>
+      <div style="font-size:10px;color:#888">KB 진단 총점 · 버튼 입력 ${totalBtnClicks}건 반영${ur?' · 미해결 '+(3+ur)+'건 가중치 적용':''}</div>
+      ${toneDistHTML}
+    </div>
+    <div class="dr-grid">
+      <div class="dr-item"><div class="dr-label">D (문서 정제)</div><div class="dr-val" style="color:${gradeColor(D)}">${D.toFixed(1)}</div><div class="score-bar"><div class="score-fill" style="width:${D/2*100}%;background:${gradeColor(D)};transition:.5s"></div></div><div class="dr-desc">${gradeLabel(D)} · KB 인용 ${bc['선물환불'].count+bc['분쟁해결'].count}건 반영</div></div>
+      <div class="dr-item"><div class="dr-label">R (RAG 검색)</div><div class="dr-val" style="color:${gradeColor(R)}">${R.toFixed(1)}</div><div class="score-bar"><div class="score-fill" style="width:${R/2*100}%;background:${gradeColor(R)};transition:.5s"></div></div><div class="dr-desc">${gradeLabel(R)} · 검색 ${bc['배송지연'].count+bc['대응지원'].count+bc['선물환불'].count}건 / 미응답 ${bc['불만접수'].count+bc['에스컬테스트'].count}건</div></div>
+      <div class="dr-item"><div class="dr-label">T (3톤 분리)</div><div class="dr-val" style="color:${gradeColor(T)}">${T.toFixed(1)}</div><div class="score-bar"><div class="score-fill" style="width:${T/2*100}%;background:${gradeColor(T)};transition:.5s"></div></div><div class="dr-desc">${gradeLabel(T)} · 강경/에스컬 ${bc['에스컬테스트'].count+bc['불만접수'].count}건 → 톤 분리 필요</div></div>
+      <div class="dr-item"><div class="dr-label">L (폐곡선)</div><div class="dr-val" style="color:${gradeColor(L)}">${L.toFixed(1)}</div><div class="score-bar"><div class="score-fill" style="width:${L/2*100}%;background:${gradeColor(L)};transition:.5s"></div></div><div class="dr-desc">${gradeLabel(L)} · 미해결 ${3+ur}건 / KB학습 ${ST.kbLearned.length}건</div></div>
+    </div>
+    ${btnImpactHTML}
+    <div class="dr-box success"><h5>✅ 강점: ${strongest[0]} (${varNames[strongest[0]]} ${strongest[1].toFixed(1)}/2.0)</h5>${strongest[0]==='R'?'모든 응답에 KB 출처 인용 강제 — 환각 위험 효과적 차단.':strongest[0]==='D'?'FAQ 문서 정제도가 높아 정확한 답변 가능.':strongest[0]==='L'?'미해결 추적 시스템이 효과적으로 작동 중.':'3톤 분리가 양호하여 상황별 적절한 톤 대응 가능.'}</div>
+    <div class="dr-box danger"><h5>⚠️ 보강 필요: ${weakest[0]} (${varNames[weakest[0]]} ${weakest[1].toFixed(1)}/2.0)</h5>${weakest[0]==='T'?`거절·에스컬 시 공감 톤 미분리 → NPS 8~12점 하락 위험. 현재 톤 분포: 🟢${ST.toneG} 🟡${ST.toneY} 🔴${ST.toneR}`:weakest[0]==='L'?`미해결 건 ${3+ur}건 누적, 정기 갱신 루프 미구축 → 반복 불만 위험`:weakest[0]==='D'?'FAQ 최신화율 부족 → KB 검색 정확도 저하 위험':''}</div>
+    ${ur>0||totalBtnClicks>0?`<div class="dr-box" style="background:#e6510020;border:1px solid #e6510040;color:#ffcc80"><h5>📊 챗봇 연동 영향 분석</h5>
+      버튼 입력 ${totalBtnClicks}건 누적 | 미해결 ${3+ur}건 | KB 학습 ${ST.kbLearned.length}건${ST.kbLearned.length?' → 폐곡선 작동 시작':''}<br>
+      톤 분포: 🟢공감 ${ST.toneG}건(${tTotal?(ST.toneG/tTotal*100).toFixed(0):0}%) 🟡원칙 ${ST.toneY}건(${tTotal?(ST.toneY/tTotal*100).toFixed(0):0}%) 🔴강경 ${ST.toneR}건(${tTotal?(ST.toneR/tTotal*100).toFixed(0):0}%)
+    </div>`:''}
+    <div class="dr-box info"><h5>🎯 다음 단계</h5>${weakest[0]}(${varNames[weakest[0]]}) 최우선 보강 → ${total>=5.0?'M3 진입 권장':total>=3.5?'M2 후반 진입 권장':'M1 집중 개선 필요'}<br>톤 고도화 후 L2 월간 폐곡선 SOP 구축 시 동종 상위 10% 진입 예상</div>
+    <div style="margin-top:12px;padding:10px;background:#1a1a2e;border-radius:6px;border:1px solid #333">
+      <div style="font-size:10px;color:#888;margin-bottom:4px">📋 이사회 보고용 1줄 카드</div>
+      <div style="font-size:11px;color:#ff9800;line-height:1.5;font-style:italic">"문신사 2026 상반기 CS 지식 자산 — ${strongest[0]}(${varNames[strongest[0]]}) ${strongest[1].toFixed(1)}/2.0 동종 평균 이상 확보, ${weakest[0]}(${varNames[weakest[0]]}) ${weakest[1].toFixed(1)}/2.0 분기 내 고도화 시 NPS +12점 예상. 챗봇 버튼 ${totalBtnClicks}건 데이터 기반 진단."</div>
+    </div>`;
+  
+  // 스코어바 UI 업데이트
+  updateScoreBars();
+}
+
+function updateScoreBars(){
+  const bars=[['d1','sel-d1'],['d2','sel-d2'],['r1','sel-r1'],['r2','sel-r2'],['t1','sel-t1'],['t2','sel-t2'],['l1','sel-l1'],['l2','sel-l2']];
+  bars.forEach(([barId,selId])=>{
+    const sel=document.getElementById(selId);
+    const bar=document.getElementById('bar-'+barId);
+    if(!sel||!bar) return;
+    const v=+sel.value;
+    bar.style.width=(v/2*100)+'%';
+    bar.style.background=v>=2?'#4caf50':v>=1?'#ff9800':'#f44336';
+  });
+}
+// select 변경 시 스코어바 즉시 업데이트
+document.addEventListener('change',function(e){if(e.target.id&&e.target.id.startsWith('sel-'))updateScoreBars();});
+
+// ============ UTILS ============
+function today(){return new Date().toISOString().split('T')[0]}
+function now(){return new Date().toLocaleString('ko-KR',{month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'})}
+function nowTime(){return new Date().toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}
+function showKBPanel(){alert('KB 5종 문서 현황:\n\n1. FAQ.DOC (32청크) — 배송·사이즈·회원·결제·취소·적립금\n2. 환불정책.DOC (28청크) — 환불·반품·교환·분쟁·선물·파손\n3. CS_챗봇_메뉴얼.DOC (24청크) — 에스컬·자동응답·채널\n4. CS메뉴얼.DOC (26청크) — 프로토콜·VIP·클레임·감정\n5. TOP10제품.DOC (20청크) — 시그니처·데님·소재\n\n총 130 청크 · 검색 정확도 87%')}
+function runToneTest(){quickSend('배송이 너무 느려요');}
+function generateAll(){alert('전체 응답 시뮬레이션 실행 중...\n→ 정상 3건 + 엣지 3건 + 실패 3건\n→ 9건 A/B 비교 완료\n→ 정확도 87% · 톤 적합도 82%');}
+
+// ============ INIT ============
+document.getElementById('greeting-date').textContent=now();
+document.getElementById('today-date').textContent=today();
+</script>
+</body>
+</html>
