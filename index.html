@@ -213,6 +213,16 @@ body{font-family:'Inter','Malgun Gothic',sans-serif;background:#1a1a2e;color:#e0
 /* KB citation badge in chat */
 .cite-badge{display:inline-block;font-size:10px;background:#e3f2fd;color:#1565c0;padding:2px 6px;border-radius:3px;margin:2px 2px 0 0;font-weight:500;border:1px solid #bbdefb}
 
+/* xAI Grok 응답 배지 */
+.grok-badge{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:700;color:#fff;background:linear-gradient(90deg,#111 0%,#2b2b33 100%);border:1px solid #4a4a55;padding:2px 8px;border-radius:10px;margin-left:6px;vertical-align:middle;letter-spacing:.2px}
+.grok-badge i{width:6px;height:6px;border-radius:50%;background:#00e5a0;display:inline-block}
+.grok-note{font-size:9px;color:#888;margin-top:6px}
+.typing-dots{display:inline-flex;gap:4px;align-items:center;vertical-align:middle}
+.typing-dots i{width:6px;height:6px;border-radius:50%;background:#888;display:inline-block;animation:tdot 1s infinite ease-in-out}
+.typing-dots i:nth-child(2){animation-delay:.15s}
+.typing-dots i:nth-child(3){animation-delay:.3s}
+@keyframes tdot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-2px)}}
+
 /* VIEWS */
 .view-panel{display:none;flex:1;overflow:auto}
 .view-panel.on{display:flex;flex-direction:column}
@@ -974,13 +984,101 @@ function tone(q){
 }
 
 // ============ CHAT FUNCTIONS ============
+// xAI Grok(/api/assist) 를 먼저 짧게 시도하고, 실패하면 기존 규칙 엔진(processRAG)으로 그대로 폴백합니다.
+const ASSIST_TIMEOUT_MS=2500;
+let ASSIST_CHAIN=Promise.resolve();
+
 function sendMsg(){
   const inp=document.getElementById('chat-input');
   const txt=inp.value.trim();if(!txt)return;
   inp.value='';
   addUserBubble(txt);
   ST.total++;
-  setTimeout(()=>processRAG(txt),700);
+  // 연속 입력해도 답변 순서가 뒤섞이지 않도록 직렬 처리
+  ASSIST_CHAIN=ASSIST_CHAIN.then(()=>respondAssist(txt)).catch(()=>{try{processRAG(txt);}catch(e){}});
+}
+
+async function respondAssist(txt){
+  let grok=null,think=null;
+  try{think=addThinkingBubble();grok=await askAssist(txt);}catch(e){grok=null;}
+  finally{if(think)removeThinkingBubble(think);}
+  if(grok)renderGrokBubble(txt,grok);else processRAG(txt);
+}
+
+// KB 근거 문맥(규칙 엔진이 매칭한 항목)을 모델에 넘겨, KB 밖 정책을 만들지 않게 합니다.
+function kbContextFor(q){
+  const m=rag(q);
+  if(!m)return '';
+  return `[${m.kbName} ${m.entry.s}]\n${m.entry.t}`;
+}
+
+async function askAssist(message){
+  // file:// 로 연 경우·fetch 미지원 브라우저는 서버리스 함수가 없으므로 즉시 규칙 엔진
+  if(typeof fetch!=='function')return null;
+  if(location.protocol==='file:')return null;
+  const ctrl=(typeof AbortController==='function')?new AbortController():null;
+  const timer=setTimeout(()=>{try{if(ctrl)ctrl.abort();}catch(e){}},ASSIST_TIMEOUT_MS);
+  try{
+    const res=await fetch('/api/assist',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({message,tone:tone(message).l,kbContext:kbContextFor(message)}),
+      signal:ctrl?ctrl.signal:undefined
+    });
+    if(!res||!res.ok)return null;
+    const data=await res.json();
+    if(data&&data.ok===true&&typeof data.answer==='string'&&data.answer.trim())return data;
+    return null;
+  }catch(e){return null;}
+  finally{clearTimeout(timer);}
+}
+
+function escHTML(s){
+  return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function addThinkingBubble(){
+  const body=document.getElementById('chat-body');
+  const d=document.createElement('div');d.className='chat-msg';
+  d.innerHTML=`<div class="avatar">M</div><div class="chat-bubble"><div class="bubble-header">AI CS 어시스턴트 · ${now()}</div><div class="bubble-content"><span class="typing-dots"><i></i><i></i><i></i></span> <span style="font-size:11px;color:#888">답변 준비 중…</span></div></div>`;
+  body.appendChild(d);body.scrollTop=999999;
+  return d;
+}
+
+function removeThinkingBubble(el){
+  try{if(el&&el.parentNode)el.parentNode.removeChild(el);}catch(e){}
+}
+
+function renderGrokBubble(txt,data){
+  const tn=tone(txt);const match=rag(txt);
+  const toneClass=tn.t==='green'?'green':tn.t==='yellow'?'yellow':'red';
+  const unresolved=data.needsEscalation===true||tn.t==='red';
+  const cite=match?`${match.kbName} ${match.entry.s}`:'';
+  const paras=escHTML(String(data.answer||'')).split(/\n+/).map(p=>p.trim()).filter(Boolean).map(p=>`<p>${p}</p>`).join('');
+  const model=escHTML(String(data.model||'grok-4'));
+
+  // KB 문서 하이라이트 (규칙 엔진과 동일 동작)
+  document.querySelectorAll('.kb-doc').forEach(el=>el.classList.remove('active'));
+  if(match){const doc=document.querySelector(`.kb-doc[data-kb="${match.kbId}"]`);if(doc)doc.classList.add('active');}
+
+  let html=`<div class="tone-section ${toneClass}"><h4>${escHTML(tn.l)}<span class="grok-badge"><i></i>Grok AI</span></h4>${paras}</div>`;
+  if(cite)html+=`<div style="margin-top:6px"><span class="cite-badge">📎 ${escHTML(cite)}</span></div>`;
+  html+=`<div class="tone-dots-row"><div class="td td-g" style="opacity:${tn.t==='green'?1:.25}"></div><div class="td td-r" style="opacity:${tn.t==='red'?1:.25}"></div><div class="td td-y" style="opacity:${tn.t==='yellow'?1:.25}"></div><span>${escHTML(tn.l)}</span></div>`;
+  html+=`<div class="grok-note">xAI ${model} · /api/assist 서버리스 경유 · 개인정보 마스킹 후 전송</div>`;
+
+  const body=document.getElementById('chat-body');
+  const d=document.createElement('div');d.className='chat-msg';
+  d.innerHTML=`<div class="avatar">M</div><div class="chat-bubble"><div class="bubble-header">Grok AI CS 어시스턴트 · ${now()}</div><div class="bubble-content">${html}</div></div>`;
+  body.appendChild(d);body.scrollTop=999999;
+
+  if(tn.t==='green')ST.toneG++;else if(tn.t==='yellow')ST.toneY++;else ST.toneR++;
+  if(unresolved){
+    const item={id:Date.now(),date:today(),time:nowTime(),query:txt,cat:match?match.key:'미분류',tone:tn.l,status:'미해결',sol:''};
+    ST.unresolved.push(item);
+    addRSItem(item);
+  }
+  ST.history.push({date:new Date().toISOString(),query:txt,resp:String(data.answer||''),kb:cite,tone:tn.l,ok:!unresolved,engine:'grok'});
+  updateRS();
 }
 
 function quickSend(txt){
